@@ -292,17 +292,18 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showOverlayPermissionGuideDialog() {
+        val message = buildString {
+            append("Agar timer PS3 dapat mengambang di pojok kanan atas saat bermain PS3 di HDMI, ")
+            append("izinkan 'Tampil di atas aplikasi lain' untuk PS3 Timer.")
+            append("\n\n")
+            append("Alternatif ADB untuk TCL Google TV:")
+            append("\n")
+            append("adb shell appops set com.ps3timer.nemo SYSTEM_ALERT_WINDOW allow")
+        }
+
         AlertDialog.Builder(this)
             .setTitle("Aktifkan Izin Tampil di Atas Aplikasi Lain")
-            .setMessage(
-                "Agar timer PS3 dapat mengambang di pojok kanan atas saat bermain PS3 di HDMI, " +
-                    "izinkan 'Tampil di atas aplikasi lain' untuk PS3 Timer.
-
-" +
-                    "Alternatif ADB untuk TCL Google TV:
-" +
-                    "adb shell appops set com.ps3timer.nemo SYSTEM_ALERT_WINDOW allow"
-            )
+            .setMessage(message)
             .setPositiveButton("Buka Pengaturan Overlay") { _, _ ->
                 openOverlayPermissionSettings()
             }
