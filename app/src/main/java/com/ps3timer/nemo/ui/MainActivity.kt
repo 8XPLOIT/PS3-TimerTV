@@ -149,24 +149,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun setupFocusScaleFeedback() {
-        val focusTargets = listOf<View>(
-            btnPkg1Hour,
-            btnPkg2Hour,
-            btnPkg3Hour,
-            btnPkg4Hour,
-            btnPkgCustomPrice,
-            btnPkgCustomTime,
-            btnOverlayPermission,
-            btnAutoStandbySetup,
-            btnBackToGame,
-            btnStopSession
-        )
-        for (target in focusTargets) {
-            target.setOnFocusChangeListener { v, hasFocus ->
-                val scale = if (hasFocus) 1.03f else 1.0f
-                v.animate().scaleX(scale).scaleY(scale).setDuration(110L).start()
-            }
-        }
+        // Efek zoom dinonaktifkan; indikator fokus cukup memakai perubahan warna latar drawable
     }
 
     private fun startRentalSession(rentalPackage: RentalPackage) {
