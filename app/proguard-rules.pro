@@ -1,0 +1,2 @@
+-keep class com.ps3timer.nemo.** { *; }
+-dontwarn android.app.**

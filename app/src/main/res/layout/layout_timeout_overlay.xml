@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/timeoutOverlayRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/scrim_timeout"
+    android:clickable="true"
+    android:focusable="true"
+    android:padding="48dp">
+
+    <!-- Step 1: Time Expired Prompt (YA / TIDAK) -->
+    <LinearLayout
+        android:id="@+id/panelTimeExpiredPrompt"
+        android:layout_width="760dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_hud_frame_normal"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="40dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="PERINGATAN WAKTU HABIS"
+            android:textColor="@color/accent_amber"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvTimeoutQuestion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:gravity="center"
+            android:text="@string/timeout_question"
+            android:textColor="@color/text_primary"
+            android:textSize="34sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:gravity="center"
+            android:text="Pilih YA untuk menambah durasi bermain, atau TIDAK untuk menyelesaikan sesi."
+            android:textColor="@color/text_secondary"
+            android:textSize="17sp" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="32dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnTimeoutYes"
+                android:layout_width="260dp"
+                android:layout_height="84dp"
+                android:layout_marginEnd="28dp"
+                android:background="@drawable/bg_tv_package_button"
+                android:focusable="true"
+                android:nextFocusRight="@+id/btnTimeoutNo"
+                android:text="@string/btn_yes"
+                android:textColor="@color/text_primary"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnTimeoutNo"
+                android:layout_width="260dp"
+                android:layout_height="84dp"
+                android:background="@drawable/bg_tv_package_button"
+                android:focusable="true"
+                android:nextFocusLeft="@+id/btnTimeoutYes"
+                android:text="@string/btn_no"
+                android:textColor="@color/text_primary"
+                android:textSize="28sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- Step 2: Payment & 15-Second TV Shutdown Countdown -->
+    <LinearLayout
+        android:id="@+id/panelShutdownCountdown"
+        android:layout_width="820dp"
+        android:layout_height="wrap_content"
+        android:layout_gravity="center"
+        android:background="@drawable/bg_hud_frame_normal"
+        android:gravity="center"
+        android:orientation="vertical"
+        android:padding="44dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvPaymentTitle"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:text="@string/shutdown_message"
+            android:textColor="@color/text_primary"
+            android:textSize="38sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvShutdownTimerBig"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:fontFeatureSettings="tnum"
+            android:text="15"
+            android:textColor="@color/accent_crimson"
+            android:textSize="84sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvShutdownSubtext"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:gravity="center"
+            android:text="TV akan shutdown otomatis dalam 15 detik..."
+            android:textColor="@color/text_secondary"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnOperatorResetLock"
+            android:layout_width="wrap_content"
+            android:layout_height="56dp"
+            android:layout_marginTop="28dp"
+            android:background="@drawable/bg_tv_action_secondary"
+            android:focusable="true"
+            android:paddingStart="24dp"
+            android:paddingEnd="24dp"
+            android:text="Reset Operator (Kembali ke Menu)"
+            android:textAllCaps="false"
+            android:textColor="@color/text_primary"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+    </LinearLayout>
+
+</FrameLayout>

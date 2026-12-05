@@ -1,0 +1,369 @@
+package com.ps3timer.nemo.ui
+
+import android.Manifest
+import android.app.AlertDialog
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.Settings
+import android.text.Editable
+import android.text.TextWatcher
+import android.view.View
+import android.widget.Button
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import com.ps3timer.nemo.R
+import com.ps3timer.nemo.model.RentalPackage
+import com.ps3timer.nemo.model.RentalPricingCalculator
+import com.ps3timer.nemo.service.TimerOverlayService
+import com.ps3timer.nemo.service.TvPowerAccessibilityService
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var btnOverlayPermission: Button
+    private lateinit var btnAutoStandbySetup: Button
+    private lateinit var layoutActiveSession: LinearLayout
+    private lateinit var tvActiveRemaining: TextView
+    private lateinit var btnBackToGame: Button
+    private lateinit var btnStopSession: Button
+
+    private lateinit var btnPkg1Hour: LinearLayout
+    private lateinit var btnPkg2Hour: LinearLayout
+    private lateinit var btnPkg3Hour: LinearLayout
+    private lateinit var btnPkg4Hour: LinearLayout
+    private lateinit var btnPkgCustom: LinearLayout
+
+    private val tickReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != TimerOverlayService.ACTION_TIMER_TICK) return
+            val running = intent.getBooleanExtra(TimerOverlayService.EXTRA_IS_RUNNING, false)
+            val remaining = intent.getLongExtra(TimerOverlayService.EXTRA_REMAINING_SECONDS, 0L)
+            val title = intent.getStringExtra(TimerOverlayService.EXTRA_PACKAGE_TITLE) ?: ""
+            updateActiveSessionBanner(running, remaining, title)
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        bindViews()
+        setupPackageClickListeners()
+        setupFocusScaleFeedback()
+        requestNotificationPermissionIfNeeded()
+
+        btnPkg1Hour.post { btnPkg1Hour.requestFocus() }
+    }
+
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        if (intent?.getBooleanExtra(EXTRA_FROM_TIMEOUT_EXTEND, false) == true) {
+            Toast.makeText(
+                this,
+                "Silahkan pilih paket tambahan waktu bermain.",
+                Toast.LENGTH_SHORT
+            ).show()
+            btnPkg1Hour.requestFocus()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        refreshPermissionIndicators()
+        updateActiveSessionBanner(
+            TimerOverlayService.isTimerRunning,
+            TimerOverlayService.lastRemainingSeconds,
+            TimerOverlayService.lastPackageTitle
+        )
+        val filter = IntentFilter(TimerOverlayService.ACTION_TIMER_TICK)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(tickReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(tickReceiver, filter)
+        }
+    }
+
+    override fun onPause() {
+        try {
+            unregisterReceiver(tickReceiver)
+        } catch (_: Exception) {
+        }
+        super.onPause()
+    }
+
+    private fun bindViews() {
+        btnOverlayPermission = findViewById(R.id.btnOverlayPermission)
+        btnAutoStandbySetup = findViewById(R.id.btnAutoStandbySetup)
+        layoutActiveSession = findViewById(R.id.layoutActiveSession)
+        tvActiveRemaining = findViewById(R.id.tvActiveRemaining)
+        btnBackToGame = findViewById(R.id.btnBackToGame)
+        btnStopSession = findViewById(R.id.btnStopSession)
+
+        btnPkg1Hour = findViewById(R.id.btnPkg1Hour)
+        btnPkg2Hour = findViewById(R.id.btnPkg2Hour)
+        btnPkg3Hour = findViewById(R.id.btnPkg3Hour)
+        btnPkg4Hour = findViewById(R.id.btnPkg4Hour)
+        btnPkgCustom = findViewById(R.id.btnPkgCustom)
+    }
+
+    private fun setupPackageClickListeners() {
+        btnPkg1Hour.setOnClickListener { startRentalSession(RentalPricingCalculator.PRESET_1_HOUR) }
+        btnPkg2Hour.setOnClickListener { startRentalSession(RentalPricingCalculator.PRESET_2_HOUR) }
+        btnPkg3Hour.setOnClickListener { startRentalSession(RentalPricingCalculator.PRESET_3_HOUR) }
+        btnPkg4Hour.setOnClickListener { startRentalSession(RentalPricingCalculator.PRESET_4_HOUR) }
+        btnPkgCustom.setOnClickListener { showCustomNominalDialog() }
+
+        btnOverlayPermission.setOnClickListener { openOverlayPermissionSettings() }
+        btnAutoStandbySetup.setOnClickListener { openAccessibilitySettings() }
+
+        btnBackToGame.setOnClickListener {
+            moveTaskToBack(true)
+        }
+
+        btnStopSession.setOnClickListener {
+            val stopIntent = Intent(this, TimerOverlayService::class.java).apply {
+                action = TimerOverlayService.ACTION_STOP_TIMER
+            }
+            startService(stopIntent)
+            updateActiveSessionBanner(false, 0L, "")
+            Toast.makeText(this, "Timer PS3 dihentikan.", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun setupFocusScaleFeedback() {
+        val focusTargets = listOf<View>(
+            btnPkg1Hour,
+            btnPkg2Hour,
+            btnPkg3Hour,
+            btnPkg4Hour,
+            btnPkgCustom,
+            btnOverlayPermission,
+            btnAutoStandbySetup,
+            btnBackToGame,
+            btnStopSession
+        )
+        for (target in focusTargets) {
+            target.setOnFocusChangeListener { v, hasFocus ->
+                val scale = if (hasFocus) 1.03f else 1.0f
+                v.animate().scaleX(scale).scaleY(scale).setDuration(110L).start()
+            }
+        }
+    }
+
+    private fun startRentalSession(rentalPackage: RentalPackage) {
+        if (!Settings.canDrawOverlays(this)) {
+            showOverlayPermissionGuideDialog()
+            return
+        }
+
+        val serviceIntent = Intent(this, TimerOverlayService::class.java).apply {
+            action = TimerOverlayService.ACTION_START_TIMER
+            putExtra(TimerOverlayService.EXTRA_PACKAGE_TITLE, rentalPackage.title)
+            putExtra(TimerOverlayService.EXTRA_DURATION_SECONDS, rentalPackage.durationSeconds)
+        }
+        ContextCompat.startForegroundService(this, serviceIntent)
+
+        val readable = RentalPricingCalculator.formatDurationReadable(rentalPackage.durationSeconds)
+        Toast.makeText(
+            this,
+            "Timer aktif ($readable). Silahkan pindah ke Input HDMI PS3.",
+            Toast.LENGTH_LONG
+        ).show()
+
+        // Minimize app so user can immediately switch to PS3 HDMI input with HUD in top-right
+        moveTaskToBack(true)
+    }
+
+    private fun showCustomNominalDialog() {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_custom_price, null)
+        val etNominal = dialogView.findViewById<EditText>(R.id.etCustomNominal)
+        val btnMinus1000 = dialogView.findViewById<Button>(R.id.btnMinus1000)
+        val btnPlus1000 = dialogView.findViewById<Button>(R.id.btnPlus1000)
+        val btnPlus5000 = dialogView.findViewById<Button>(R.id.btnPlus5000)
+        val btnReset12000 = dialogView.findViewById<Button>(R.id.btnReset12000)
+        val tvDuration = dialogView.findViewById<TextView>(R.id.tvCalculatedDuration)
+        val tvValidation = dialogView.findViewById<TextView>(R.id.tvValidationMessage)
+        val btnCancel = dialogView.findViewById<Button>(R.id.btnCancelCustom)
+        val btnConfirm = dialogView.findViewById<Button>(R.id.btnConfirmCustom)
+
+        val dialog = AlertDialog.Builder(this)
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+
+        fun evaluateNominalInput() {
+            val rawDigits = etNominal.text.toString().filter { it.isDigit() }
+            val nominal = rawDigits.toLongOrNull() ?: 0L
+
+            if (RentalPricingCalculator.isValidCustomNominal(nominal)) {
+                val seconds = RentalPricingCalculator.calculateCustomDurationSeconds(nominal)
+                val formattedTime = RentalPricingCalculator.formatDurationReadable(seconds)
+                val formattedPrice = RentalPricingCalculator.formatRupiah(nominal)
+                tvDuration.text = "Waktu Didapat: $formattedTime"
+                tvValidation.text = "Siap dimulai untuk nominal $formattedPrice."
+                tvValidation.setTextColor(getColor(R.color.text_secondary))
+                btnConfirm.isEnabled = true
+                btnConfirm.alpha = 1.0f
+            } else {
+                tvDuration.text = "Waktu Didapat: Tidak Tersedia"
+                tvValidation.text = "Minimal nominal harga adalah Rp 12.000 (2 Jam). Tidak boleh di bawah Rp 12.000."
+                tvValidation.setTextColor(getColor(R.color.accent_amber))
+                btnConfirm.isEnabled = false
+                btnConfirm.alpha = 0.45f
+            }
+        }
+
+        fun adjustNominalBy(delta: Long) {
+            val current = etNominal.text.toString().filter { it.isDigit() }.toLongOrNull() ?: 12_000L
+            val next = (current + delta).coerceAtLeast(RentalPricingCalculator.MIN_CUSTOM_NOMINAL)
+            etNominal.setText(next.toString())
+            etNominal.setSelection(etNominal.text.length)
+        }
+
+        etNominal.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                evaluateNominalInput()
+            }
+        })
+
+        btnMinus1000.setOnClickListener { adjustNominalBy(-1_000L) }
+        btnPlus1000.setOnClickListener { adjustNominalBy(1_000L) }
+        btnPlus5000.setOnClickListener { adjustNominalBy(5_000L) }
+        btnReset12000.setOnClickListener {
+            etNominal.setText("12000")
+            etNominal.setSelection(etNominal.text.length)
+        }
+
+        btnCancel.setOnClickListener { dialog.dismiss() }
+
+        btnConfirm.setOnClickListener {
+            val nominal = etNominal.text.toString().filter { it.isDigit() }.toLongOrNull() ?: 0L
+            val customPackage = RentalPricingCalculator.buildCustomPackage(nominal)
+            if (customPackage != null) {
+                dialog.dismiss()
+                startRentalSession(customPackage)
+            }
+        }
+
+        evaluateNominalInput()
+        dialog.show()
+        btnConfirm.post { btnConfirm.requestFocus() }
+    }
+
+    private fun updateActiveSessionBanner(
+        isRunning: Boolean,
+        remainingSeconds: Long,
+        packageTitle: String
+    ) {
+        if (isRunning && remainingSeconds > 0L) {
+            layoutActiveSession.visibility = View.VISIBLE
+            val clock = RentalPricingCalculator.formatClockHMS(remainingSeconds)
+            tvActiveRemaining.text = "Sisa Waktu: $clock ($packageTitle)"
+        } else {
+            layoutActiveSession.visibility = View.GONE
+        }
+    }
+
+    private fun refreshPermissionIndicators() {
+        val overlayGranted = Settings.canDrawOverlays(this)
+        btnOverlayPermission.text = if (overlayGranted) {
+            "Izin Overlay: AKTIF"
+        } else {
+            "Izin Overlay: WAJIB AKTIFKAN"
+        }
+
+        val standbyGranted = TvPowerAccessibilityService.instance != null
+        btnAutoStandbySetup.text = if (standbyGranted) {
+            "Auto-Shutdown: AKTIF"
+        } else {
+            "Auto-Shutdown: AKTIFKAN"
+        }
+    }
+
+    private fun showOverlayPermissionGuideDialog() {
+        AlertDialog.Builder(this)
+            .setTitle("Aktifkan Izin Tampil di Atas Aplikasi Lain")
+            .setMessage(
+                "Agar timer PS3 dapat mengambang di pojok kanan atas saat bermain PS3 di HDMI, " +
+                    "izinkan 'Tampil di atas aplikasi lain' untuk PS3 Timer.
+
+" +
+                    "Alternatif ADB untuk TCL Google TV:
+" +
+                    "adb shell appops set com.ps3timer.nemo SYSTEM_ALERT_WINDOW allow"
+            )
+            .setPositiveButton("Buka Pengaturan Overlay") { _, _ ->
+                openOverlayPermissionSettings()
+            }
+            .setNegativeButton("Tutup", null)
+            .show()
+    }
+
+    private fun openOverlayPermissionSettings() {
+        try {
+            val intent = Intent(
+                Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                Uri.parse("package:$packageName")
+            )
+            startActivity(intent)
+        } catch (_: Exception) {
+            // Some Google TV firmware builds omit per-package overlay intent
+            try {
+                startActivity(Intent(Settings.ACTION_APPLICATION_SETTINGS))
+            } catch (_: Exception) {
+                Toast.makeText(
+                    this,
+                    "Buka Setelan > Aplikasi > Akses aplikasi khusus > Tampil di atas aplikasi lain",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
+
+    private fun openAccessibilitySettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+            Toast.makeText(
+                this,
+                "Pilih 'PS3 Timer Auto-Standby TV' lalu aktifkan agar TV otomatis standby saat waktu habis.",
+                Toast.LENGTH_LONG
+            ).show()
+        } catch (_: Exception) {
+            Toast.makeText(
+                this,
+                "Buka Setelan > Aksesibilitas > PS3 Timer Auto-Standby TV",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+            ) {
+                ActivityCompat.requestPermissions(
+                    this,
+                    arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                    101
+                )
+            }
+        }
+    }
+
+    companion object {
+        const val EXTRA_FROM_TIMEOUT_EXTEND = "extra_from_timeout_extend"
+    }
+}
