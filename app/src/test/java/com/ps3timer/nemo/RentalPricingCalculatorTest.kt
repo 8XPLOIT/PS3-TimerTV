@@ -3,6 +3,7 @@ package com.ps3timer.nemo
 import com.ps3timer.nemo.model.RentalPricingCalculator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -28,6 +29,23 @@ class RentalPricingCalculatorTest {
             RentalPricingCalculator.formatDurationReadable(10_200L)
         )
         assertEquals(14_400L, RentalPricingCalculator.calculateCustomDurationSeconds(24_000L))
+    }
+
+    @Test
+    fun customTimeMinimum5MinutesCosts1000() {
+        assertFalse(RentalPricingCalculator.isValidCustomMinutes(0L))
+        assertFalse(RentalPricingCalculator.isValidCustomMinutes(4L))
+        assertNull(RentalPricingCalculator.buildCustomTimePackage(4L))
+
+        assertTrue(RentalPricingCalculator.isValidCustomMinutes(5L))
+        assertEquals(1_000L, RentalPricingCalculator.calculateCustomTimeCostRupiah(5L))
+        assertEquals(2_000L, RentalPricingCalculator.calculateCustomTimeCostRupiah(10L))
+        assertEquals(3_000L, RentalPricingCalculator.calculateCustomTimeCostRupiah(15L))
+
+        val pkg = RentalPricingCalculator.buildCustomTimePackage(5L)
+        assertNotNull(pkg)
+        assertEquals(300L, pkg!!.durationSeconds)
+        assertEquals(1_000L, pkg.nominalRupiah)
     }
 
     @Test

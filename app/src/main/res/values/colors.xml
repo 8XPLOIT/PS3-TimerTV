@@ -1,16 +1,21 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_indigo_bg">#312E81</color>
+    <color name="bg_main_indigo">#1E1B4B</color>
+    <color name="surface_indigo_card">#312E81</color>
+    <color name="surface_indigo_active">#3730A3</color>
+    <color name="border_indigo">#6366F1</color>
+    <color name="border_indigo_bright">#A5B4FC</color>
+
     <color name="bg_obsidian">#09090B</color>
     <color name="surface_card">#141418</color>
-    <color name="surface_hud">#18181B</color>
     <color name="border_subtle">#27272A</color>
     <color name="border_strong">#52525B</color>
-    <color name="text_primary">#FAFAFA</color>
-    <color name="text_secondary">#D4D4D8</color>
+    <color name="text_primary">#FFFFFF</color>
+    <color name="text_secondary">#E0E7FF</color>
     <color name="accent_crimson">#DC2626</color>
     <color name="accent_crimson_dark">#991B1B</color>
-    <color name="accent_amber">#F59E0B</color>
+    <color name="accent_amber">#FBBF24</color>
     <color name="focus_ring">#FFFFFF</color>
     <color name="scrim_timeout">#F209090B</color>
 </resources>

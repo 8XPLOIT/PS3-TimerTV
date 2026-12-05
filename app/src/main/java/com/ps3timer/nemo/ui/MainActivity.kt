@@ -14,6 +14,8 @@ import android.provider.Settings
 import android.text.Editable
 import android.text.TextWatcher
 import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputMethodManager
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -41,7 +43,8 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnPkg2Hour: LinearLayout
     private lateinit var btnPkg3Hour: LinearLayout
     private lateinit var btnPkg4Hour: LinearLayout
-    private lateinit var btnPkgCustom: LinearLayout
+    private lateinit var btnPkgCustomPrice: LinearLayout
+    private lateinit var btnPkgCustomTime: LinearLayout
 
     private val tickReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -70,7 +73,7 @@ class MainActivity : AppCompatActivity() {
         if (intent?.getBooleanExtra(EXTRA_FROM_TIMEOUT_EXTEND, false) == true) {
             Toast.makeText(
                 this,
-                "Silahkan pilih paket tambahan waktu bermain.",
+                "Silahkan pilih paket atau tambah waktu bermain.",
                 Toast.LENGTH_SHORT
             ).show()
             btnPkg1Hour.requestFocus()
@@ -113,7 +116,8 @@ class MainActivity : AppCompatActivity() {
         btnPkg2Hour = findViewById(R.id.btnPkg2Hour)
         btnPkg3Hour = findViewById(R.id.btnPkg3Hour)
         btnPkg4Hour = findViewById(R.id.btnPkg4Hour)
-        btnPkgCustom = findViewById(R.id.btnPkgCustom)
+        btnPkgCustomPrice = findViewById(R.id.btnPkgCustomPrice)
+        btnPkgCustomTime = findViewById(R.id.btnPkgCustomTime)
     }
 
     private fun setupPackageClickListeners() {
@@ -121,7 +125,8 @@ class MainActivity : AppCompatActivity() {
         btnPkg2Hour.setOnClickListener { startRentalSession(RentalPricingCalculator.PRESET_2_HOUR) }
         btnPkg3Hour.setOnClickListener { startRentalSession(RentalPricingCalculator.PRESET_3_HOUR) }
         btnPkg4Hour.setOnClickListener { startRentalSession(RentalPricingCalculator.PRESET_4_HOUR) }
-        btnPkgCustom.setOnClickListener { showCustomNominalDialog() }
+        btnPkgCustomPrice.setOnClickListener { showCustomNominalDialog() }
+        btnPkgCustomTime.setOnClickListener { showCustomTimeDialog() }
 
         btnOverlayPermission.setOnClickListener { openOverlayPermissionSettings() }
         btnAutoStandbySetup.setOnClickListener { openAccessibilitySettings() }
@@ -146,7 +151,8 @@ class MainActivity : AppCompatActivity() {
             btnPkg2Hour,
             btnPkg3Hour,
             btnPkg4Hour,
-            btnPkgCustom,
+            btnPkgCustomPrice,
+            btnPkgCustomTime,
             btnOverlayPermission,
             btnAutoStandbySetup,
             btnBackToGame,
@@ -183,9 +189,15 @@ class MainActivity : AppCompatActivity() {
         moveTaskToBack(true)
     }
 
+    private fun hideKeyboard(view: View) {
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        imm?.hideSoftInputFromWindow(view.windowToken, 0)
+    }
+
     private fun showCustomNominalDialog() {
         val dialogView = layoutInflater.inflate(R.layout.dialog_custom_price, null)
         val etNominal = dialogView.findViewById<EditText>(R.id.etCustomNominal)
+        val btnOkNominal = dialogView.findViewById<Button>(R.id.btnOkNominal)
         val btnMinus1000 = dialogView.findViewById<Button>(R.id.btnMinus1000)
         val btnPlus1000 = dialogView.findViewById<Button>(R.id.btnPlus1000)
         val btnPlus5000 = dialogView.findViewById<Button>(R.id.btnPlus5000)
@@ -200,7 +212,7 @@ class MainActivity : AppCompatActivity() {
             .setCancelable(true)
             .create()
 
-        fun evaluateNominalInput() {
+        fun evaluateNominalInput(): Long {
             val rawDigits = etNominal.text.toString().filter { it.isDigit() }
             val nominal = rawDigits.toLongOrNull() ?: 0L
 
@@ -209,7 +221,7 @@ class MainActivity : AppCompatActivity() {
                 val formattedTime = RentalPricingCalculator.formatDurationReadable(seconds)
                 val formattedPrice = RentalPricingCalculator.formatRupiah(nominal)
                 tvDuration.text = "Waktu Didapat: $formattedTime"
-                tvValidation.text = "Siap dimulai untuk nominal $formattedPrice."
+                tvValidation.text = "Valid: Nominal $formattedPrice siap digunakan."
                 tvValidation.setTextColor(getColor(R.color.text_secondary))
                 btnConfirm.isEnabled = true
                 btnConfirm.alpha = 1.0f
@@ -219,6 +231,26 @@ class MainActivity : AppCompatActivity() {
                 tvValidation.setTextColor(getColor(R.color.accent_amber))
                 btnConfirm.isEnabled = false
                 btnConfirm.alpha = 0.45f
+            }
+            return nominal
+        }
+
+        fun applyOkAction() {
+            hideKeyboard(etNominal)
+            val nominal = evaluateNominalInput()
+            if (RentalPricingCalculator.isValidCustomNominal(nominal)) {
+                Toast.makeText(
+                    this,
+                    "Nominal ${RentalPricingCalculator.formatRupiah(nominal)} dikonfirmasi.",
+                    Toast.LENGTH_SHORT
+                ).show()
+                btnConfirm.requestFocus()
+            } else {
+                Toast.makeText(
+                    this,
+                    "Minimal nominal Rp 12.000.",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
         }
 
@@ -237,6 +269,16 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
+        etNominal.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                applyOkAction()
+                true
+            } else {
+                false
+            }
+        }
+
+        btnOkNominal.setOnClickListener { applyOkAction() }
         btnMinus1000.setOnClickListener { adjustNominalBy(-1_000L) }
         btnPlus1000.setOnClickListener { adjustNominalBy(1_000L) }
         btnPlus5000.setOnClickListener { adjustNominalBy(5_000L) }
@@ -258,7 +300,117 @@ class MainActivity : AppCompatActivity() {
 
         evaluateNominalInput()
         dialog.show()
-        btnConfirm.post { btnConfirm.requestFocus() }
+        btnOkNominal.post { btnOkNominal.requestFocus() }
+    }
+
+    private fun showCustomTimeDialog() {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_custom_time, null)
+        val etMinutes = dialogView.findViewById<EditText>(R.id.etCustomMinutes)
+        val btnOkTime = dialogView.findViewById<Button>(R.id.btnOkTime)
+        val btnMinus5Min = dialogView.findViewById<Button>(R.id.btnMinus5Min)
+        val btnPlus5Min = dialogView.findViewById<Button>(R.id.btnPlus5Min)
+        val btnPlus15Min = dialogView.findViewById<Button>(R.id.btnPlus15Min)
+        val btnReset5Min = dialogView.findViewById<Button>(R.id.btnReset5Min)
+        val tvCostAndTime = dialogView.findViewById<TextView>(R.id.tvCalculatedTimeCost)
+        val tvValidation = dialogView.findViewById<TextView>(R.id.tvTimeValidationMsg)
+        val btnCancel = dialogView.findViewById<Button>(R.id.btnCancelTime)
+        val btnConfirm = dialogView.findViewById<Button>(R.id.btnConfirmTime)
+
+        val dialog = AlertDialog.Builder(this)
+            .setView(dialogView)
+            .setCancelable(true)
+            .create()
+
+        fun evaluateTimeInput(): Long {
+            val rawDigits = etMinutes.text.toString().filter { it.isDigit() }
+            val minutes = rawDigits.toLongOrNull() ?: 0L
+
+            if (RentalPricingCalculator.isValidCustomMinutes(minutes)) {
+                val cost = RentalPricingCalculator.calculateCustomTimeCostRupiah(minutes)
+                val readable = RentalPricingCalculator.formatDurationReadable(minutes * 60L)
+                tvCostAndTime.text = "Biaya: ${RentalPricingCalculator.formatRupiah(cost)} • $readable"
+                tvValidation.text = "Valid: Minimal 5 menit seharga Rp1000,- per 5 menit."
+                tvValidation.setTextColor(getColor(R.color.text_secondary))
+                btnConfirm.isEnabled = true
+                btnConfirm.alpha = 1.0f
+            } else {
+                tvCostAndTime.text = "Biaya: Tidak Tersedia"
+                tvValidation.text = "Minimal 5 menit tambahan waktu seharga Rp1000,-."
+                tvValidation.setTextColor(getColor(R.color.accent_amber))
+                btnConfirm.isEnabled = false
+                btnConfirm.alpha = 0.45f
+            }
+            return minutes
+        }
+
+        fun applyOkTimeAction() {
+            hideKeyboard(etMinutes)
+            val minutes = evaluateTimeInput()
+            if (RentalPricingCalculator.isValidCustomMinutes(minutes)) {
+                val cost = RentalPricingCalculator.calculateCustomTimeCostRupiah(minutes)
+                Toast.makeText(
+                    this,
+                    "Waktu $minutes Menit (${RentalPricingCalculator.formatRupiah(cost)}) dikonfirmasi.",
+                    Toast.LENGTH_SHORT
+                ).show()
+                btnConfirm.requestFocus()
+            } else {
+                Toast.makeText(
+                    this,
+                    "Minimal 5 menit tambahan waktu seharga Rp1000,-.",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+
+        fun adjustMinutesBy(deltaMinutes: Long) {
+            val current = etMinutes.text.toString().filter { it.isDigit() }.toLongOrNull()
+                ?: RentalPricingCalculator.MIN_CUSTOM_TIME_MINUTES
+            val next = (current + deltaMinutes).coerceAtLeast(RentalPricingCalculator.MIN_CUSTOM_TIME_MINUTES)
+            etMinutes.setText(next.toString())
+            etMinutes.setSelection(etMinutes.text.length)
+        }
+
+        etMinutes.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                evaluateTimeInput()
+            }
+        })
+
+        etMinutes.setOnEditorActionListener { _, actionId, _ ->
+            if (actionId == EditorInfo.IME_ACTION_DONE) {
+                applyOkTimeAction()
+                true
+            } else {
+                false
+            }
+        }
+
+        btnOkTime.setOnClickListener { applyOkTimeAction() }
+        btnMinus5Min.setOnClickListener { adjustMinutesBy(-5L) }
+        btnPlus5Min.setOnClickListener { adjustMinutesBy(5L) }
+        btnPlus15Min.setOnClickListener { adjustMinutesBy(15L) }
+        btnReset5Min.setOnClickListener {
+            etMinutes.setText("5")
+            etMinutes.setSelection(etMinutes.text.length)
+        }
+
+        btnCancel.setOnClickListener { dialog.dismiss() }
+
+        btnConfirm.setOnClickListener {
+            val minutes = etMinutes.text.toString().filter { it.isDigit() }.toLongOrNull() ?: 0L
+            val timePackage = RentalPricingCalculator.buildCustomTimePackage(minutes)
+            if (timePackage != null) {
+                dialog.dismiss()
+                startRentalSession(timePackage)
+            }
+        }
+
+        evaluateTimeInput()
+        dialog.show()
+        btnOkTime.post { btnOkTime.requestFocus() }
     }
 
     private fun updateActiveSessionBanner(
@@ -296,7 +448,7 @@ class MainActivity : AppCompatActivity() {
             append("Agar timer PS3 dapat mengambang di pojok kanan atas saat bermain PS3 di HDMI, ")
             append("izinkan 'Tampil di atas aplikasi lain' untuk PS3 Timer.")
             append("\n\n")
-            append("Alternatif ADB untuk TCL Google TV:")
+            append("Alternatif ADB untuk Google TV:")
             append("\n")
             append("adb shell appops set com.ps3timer.nemo SYSTEM_ALERT_WINDOW allow")
         }

@@ -12,6 +12,10 @@ data class RentalPackage(
 object RentalPricingCalculator {
 
     const val MIN_CUSTOM_NOMINAL = 12_000L
+    const val MIN_CUSTOM_TIME_MINUTES = 5L
+    const val TIME_STEP_MINUTES = 5L
+    const val TIME_STEP_COST_RUPIAH = 1_000L
+
     private const val BASE_HOURLY_RATE = 6_000L
     private const val SECONDS_PER_HOUR = 3_600L
 
@@ -55,6 +59,27 @@ object RentalPricingCalculator {
             title = "Custom - ${formatRupiah(nominalRupiah)}",
             nominalRupiah = nominalRupiah,
             durationSeconds = seconds
+        )
+    }
+
+    fun isValidCustomMinutes(minutes: Long): Boolean {
+        return minutes >= MIN_CUSTOM_TIME_MINUTES
+    }
+
+    // Minimal 5 menit = Rp1000,-; setiap kelipatan 5 menit berikutnya +Rp1000,-
+    fun calculateCustomTimeCostRupiah(minutes: Long): Long {
+        if (!isValidCustomMinutes(minutes)) return 0L
+        val blocks = (minutes + TIME_STEP_MINUTES - 1L) / TIME_STEP_MINUTES
+        return blocks * TIME_STEP_COST_RUPIAH
+    }
+
+    fun buildCustomTimePackage(minutes: Long): RentalPackage? {
+        if (!isValidCustomMinutes(minutes)) return null
+        val cost = calculateCustomTimeCostRupiah(minutes)
+        return RentalPackage(
+            title = "Custom Waktu ($minutes Menit) - ${formatRupiah(cost)}",
+            nominalRupiah = cost,
+            durationSeconds = minutes * 60L
         )
     }
 

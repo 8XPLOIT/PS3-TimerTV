@@ -1,4 +1,4 @@
-name: Build PS3 Timer APK (TCL Google TV)
+name: Build PS3 Timer APK (Google TV)
 
 on:
   push:
@@ -42,12 +42,12 @@ jobs:
       - name: Prepare Artifacts
         run: |
           mkdir -p release-apks
-          cp app/build/outputs/apk/debug/app-debug.apk release-apks/PS3-Timer-v1.0.0-debug.apk
-          cp app/build/outputs/apk/release/app-release-unsigned.apk release-apks/PS3-Timer-v1.0.0-release-unsigned.apk
+          cp app/build/outputs/apk/debug/app-debug.apk release-apks/PS3-Timer-v1.1.0-debug.apk
+          cp app/build/outputs/apk/release/app-release-unsigned.apk release-apks/PS3-Timer-v1.1.0-release-unsigned.apk
 
       - name: Upload APK Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: PS3-Timer-TCL-32V5C-APK
+          name: PS3-Timer-GoogleTV-APK
           path: release-apks/*.apk
           retention-days: 90

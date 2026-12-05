@@ -16,8 +16,8 @@
     </item>
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/surface_card" />
-            <stroke android:width="2dp" android:color="@color/border_subtle" />
+            <solid android:color="@color/surface_indigo_card" />
+            <stroke android:width="2dp" android:color="@color/border_indigo" />
             <corners android:radius="14dp" />
         </shape>
     </item>
