@@ -6,7 +6,7 @@
     android:background="@color/scrim_timeout"
     android:clickable="true"
     android:focusable="true"
-    android:padding="48dp">
+    android:padding="40dp">
 
     <LinearLayout
         android:id="@+id/panelTimeExpiredPrompt"
@@ -84,13 +84,13 @@
 
     <LinearLayout
         android:id="@+id/panelShutdownCountdown"
-        android:layout_width="840dp"
+        android:layout_width="880dp"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:background="@drawable/bg_modal_panel"
         android:gravity="center"
         android:orientation="vertical"
-        android:padding="44dp"
+        android:padding="36dp"
         android:visibility="gone">
 
         <TextView
@@ -100,36 +100,130 @@
             android:gravity="center"
             android:text="OK. Silahkan bayar Rp6.000"
             android:textColor="@color/text_primary"
-            android:textSize="38sp"
+            android:textSize="36sp"
             android:textStyle="bold" />
+
+        <LinearLayout
+            android:id="@+id/layoutPaymentMethodSelector"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:gravity="center"
+            android:orientation="horizontal">
+
+            <Button
+                android:id="@+id/btnPayCash"
+                android:layout_width="220dp"
+                android:layout_height="62dp"
+                android:layout_marginEnd="16dp"
+                android:background="@drawable/bg_tv_action_secondary"
+                android:focusable="true"
+                android:nextFocusRight="@+id/btnPayQris"
+                android:stateListAnimator="@null"
+                android:text="Bayar Cash"
+                android:textAllCaps="false"
+                android:textColor="@color/text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnPayQris"
+                android:layout_width="220dp"
+                android:layout_height="62dp"
+                android:background="@drawable/bg_tv_package_button"
+                android:focusable="true"
+                android:nextFocusLeft="@+id/btnPayCash"
+                android:stateListAnimator="@null"
+                android:text="Bayar QRIS"
+                android:textAllCaps="false"
+                android:textColor="@color/text_primary"
+                android:textSize="20sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/layoutQrisPanel"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <FrameLayout
+                android:layout_width="184dp"
+                android:layout_height="184dp"
+                android:background="@drawable/bg_qris_card"
+                android:padding="10dp">
+
+                <ImageView
+                    android:id="@+id/ivQrisCode"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="Kode QRIS Pembayaran"
+                    android:scaleType="fitCenter"
+                    android:src="@drawable/qr_payment_qris" />
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/tvQrisHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center"
+                android:text="Scan QRIS untuk membayar"
+                android:textColor="@color/accent_amber"
+                android:textSize="16sp"
+                android:textStyle="bold" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/layoutCashInfo"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="16dp"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/tvCashHint"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="Metode dipilih: Bayar Cash ke operator."
+                android:textColor="@color/accent_amber"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+        </LinearLayout>
 
         <TextView
             android:id="@+id/tvShutdownTimerBig"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
+            android:layout_marginTop="16dp"
             android:fontFeatureSettings="tnum"
             android:text="15"
             android:textColor="@color/accent_crimson"
-            android:textSize="84sp"
+            android:textSize="68sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvShutdownSubtext"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
+            android:layout_marginTop="4dp"
             android:gravity="center"
             android:text="TV akan shutdown otomatis dalam 15 detik..."
             android:textColor="@color/text_secondary"
-            android:textSize="20sp"
+            android:textSize="18sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/btnOperatorResetLock"
             android:layout_width="wrap_content"
-            android:layout_height="56dp"
-            android:layout_marginTop="28dp"
+            android:layout_height="54dp"
+            android:layout_marginTop="20dp"
             android:background="@drawable/bg_tv_action_secondary"
             android:focusable="true"
             android:paddingStart="24dp"

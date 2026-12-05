@@ -24,6 +24,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
@@ -243,12 +244,47 @@ class TimerOverlayService : Service() {
             stopSelf()
         }
 
+        val layoutPaymentMethodSelector = view.findViewById<LinearLayout>(R.id.layoutPaymentMethodSelector)
+        val btnPayCash = view.findViewById<Button>(R.id.btnPayCash)
+        val btnPayQris = view.findViewById<Button>(R.id.btnPayQris)
+        val layoutQrisPanel = view.findViewById<LinearLayout>(R.id.layoutQrisPanel)
+        val ivQrisCode = view.findViewById<ImageView>(R.id.ivQrisCode)
+        val tvQrisHint = view.findViewById<TextView>(R.id.tvQrisHint)
+        val layoutCashInfo = view.findViewById<LinearLayout>(R.id.layoutCashInfo)
+        val tvCashHint = view.findViewById<TextView>(R.id.tvCashHint)
+
+        ivQrisCode.setImageResource(R.drawable.qr_payment_qris)
+
+        btnPayCash.setOnClickListener {
+            val formattedPrice = RentalPricingCalculator.formatRupiahClean(currentNominalRupiah)
+            layoutQrisPanel.visibility = View.GONE
+            layoutCashInfo.visibility = View.VISIBLE
+            tvCashHint.text = "Metode dipilih: Bayar Cash ($formattedPrice) ke operator."
+            btnPayCash.setBackgroundResource(R.drawable.bg_tv_package_button)
+            btnPayQris.setBackgroundResource(R.drawable.bg_tv_action_secondary)
+        }
+
+        btnPayQris.setOnClickListener {
+            val formattedPrice = RentalPricingCalculator.formatRupiahClean(currentNominalRupiah)
+            layoutCashInfo.visibility = View.GONE
+            layoutQrisPanel.visibility = View.VISIBLE
+            tvQrisHint.text = "Scan QRIS untuk membayar $formattedPrice"
+            btnPayQris.setBackgroundResource(R.drawable.bg_tv_package_button)
+            btnPayCash.setBackgroundResource(R.drawable.bg_tv_action_secondary)
+        }
+
         btnNo.setOnClickListener {
             stopTimeoutAlarm()
             val formattedPrice = RentalPricingCalculator.formatRupiahClean(currentNominalRupiah)
             tvPaymentTitle.text = "OK. Silahkan bayar $formattedPrice"
             panelPrompt.visibility = View.GONE
             panelShutdown.visibility = View.VISIBLE
+            layoutPaymentMethodSelector.visibility = View.VISIBLE
+            layoutQrisPanel.visibility = View.GONE
+            layoutCashInfo.visibility = View.GONE
+            btnPayCash.setBackgroundResource(R.drawable.bg_tv_action_secondary)
+            btnPayQris.setBackgroundResource(R.drawable.bg_tv_package_button)
+            btnPayQris.post { btnPayQris.requestFocus() }
             startFifteenSecondShutdown(tvShutdownBig, tvShutdownSub, btnOperatorReset)
         }
 
