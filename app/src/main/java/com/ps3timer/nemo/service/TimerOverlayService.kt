@@ -10,6 +10,8 @@ import android.content.Intent
 import android.content.pm.ServiceInfo
 import android.graphics.PixelFormat
 import android.media.AudioManager
+import android.media.Ringtone
+import android.media.RingtoneManager
 import android.media.ToneGenerator
 import android.os.Build
 import android.os.CountDownTimer
@@ -38,9 +40,12 @@ class TimerOverlayService : Service() {
 
     private var sessionTimer: CountDownTimer? = null
     private var shutdownTimer: CountDownTimer? = null
+    private var alarmToneTimer: CountDownTimer? = null
+    private var activeRingtone: Ringtone? = null
     private var wakeLock: PowerManager.WakeLock? = null
 
     private var currentPackageTitle: String = ""
+    private var currentNominalRupiah: Long = 0L
     private var endElapsedRealtime: Long = 0L
 
     override fun onCreate() {
@@ -55,14 +60,17 @@ class TimerOverlayService : Service() {
             ACTION_START_TIMER -> {
                 val title = intent.getStringExtra(EXTRA_PACKAGE_TITLE) ?: "Paket PS3"
                 val durationSeconds = intent.getLongExtra(EXTRA_DURATION_SECONDS, 0L)
+                val nominalRupiah = intent.getLongExtra(EXTRA_NOMINAL_RUPIAH, 0L)
                 if (durationSeconds > 0L) {
                     startForegroundCompat("Sesi aktif: $title")
+                    stopTimeoutAlarm()
                     dismissTimeoutOverlay()
-                    startCountdownSession(title, durationSeconds)
+                    startCountdownSession(title, durationSeconds, nominalRupiah)
                 }
             }
             ACTION_STOP_TIMER -> {
                 stopAllTimers()
+                stopTimeoutAlarm()
                 removeAllOverlays()
                 broadcastState(false, 0L, "")
                 stopForeground(STOP_FOREGROUND_REMOVE)
@@ -118,12 +126,17 @@ class TimerOverlayService : Service() {
         }
     }
 
-    private fun startCountdownSession(packageTitle: String, durationSeconds: Long) {
+    private fun startCountdownSession(
+        packageTitle: String,
+        durationSeconds: Long,
+        nominalRupiah: Long
+    ) {
         stopAllTimers()
         currentPackageTitle = packageTitle
+        currentNominalRupiah = nominalRupiah
         endElapsedRealtime = SystemClock.elapsedRealtime() + (durationSeconds * 1000L)
 
-        showTopRightHud(packageTitle, durationSeconds)
+        showTopRightHud(durationSeconds)
         broadcastState(true, durationSeconds, packageTitle)
 
         sessionTimer = object : CountDownTimer(durationSeconds * 1000L, 500L) {
@@ -137,13 +150,13 @@ class TimerOverlayService : Service() {
             override fun onFinish() {
                 updateTopRightHud(0L)
                 broadcastState(false, 0L, currentPackageTitle)
-                playAlertBeep()
+                startTimeoutAlarm()
                 showTimeoutModalOverlay()
             }
         }.start()
     }
 
-    private fun showTopRightHud(packageTitle: String, initialSeconds: Long) {
+    private fun showTopRightHud(initialSeconds: Long) {
         if (!Settings.canDrawOverlays(this)) return
 
         if (hudView == null) {
@@ -160,15 +173,14 @@ class TimerOverlayService : Service() {
                 PixelFormat.TRANSLUCENT
             ).apply {
                 gravity = Gravity.TOP or Gravity.END
-                x = dpToPx(32)
-                y = dpToPx(24)
+                x = dpToPx(14)
+                y = dpToPx(10)
             }
 
             windowManager.addView(view, params)
             hudView = view
         }
 
-        hudView?.findViewById<TextView>(R.id.tvHudPackageInfo)?.text = "Paket: $packageTitle"
         updateTopRightHud(initialSeconds)
     }
 
@@ -182,12 +194,12 @@ class TimerOverlayService : Service() {
 
         if (remainingSeconds in 1L..300L) {
             root.setBackgroundResource(R.drawable.bg_hud_frame_warning)
-            statusLabel.text = getString(R.string.hud_warning_header)
-            statusLabel.setTextColor(getColor(R.color.accent_amber))
+            statusLabel.text = "HABIS"
+            statusLabel.setTextColor(getColor(R.color.text_primary))
         } else {
             root.setBackgroundResource(R.drawable.bg_hud_frame_normal)
-            statusLabel.text = getString(R.string.hud_header)
-            statusLabel.setTextColor(getColor(R.color.text_secondary))
+            statusLabel.text = "PS3"
+            statusLabel.setTextColor(getColor(R.color.accent_amber))
         }
     }
 
@@ -207,7 +219,8 @@ class TimerOverlayService : Service() {
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
             PixelFormat.TRANSLUCENT
         ).apply {
             gravity = Gravity.CENTER
@@ -217,11 +230,13 @@ class TimerOverlayService : Service() {
         val panelShutdown = view.findViewById<LinearLayout>(R.id.panelShutdownCountdown)
         val btnYes = view.findViewById<Button>(R.id.btnTimeoutYes)
         val btnNo = view.findViewById<Button>(R.id.btnTimeoutNo)
+        val tvPaymentTitle = view.findViewById<TextView>(R.id.tvPaymentTitle)
         val tvShutdownBig = view.findViewById<TextView>(R.id.tvShutdownTimerBig)
         val tvShutdownSub = view.findViewById<TextView>(R.id.tvShutdownSubtext)
         val btnOperatorReset = view.findViewById<Button>(R.id.btnOperatorResetLock)
 
         btnYes.setOnClickListener {
+            stopTimeoutAlarm()
             dismissTimeoutOverlay()
             stopForeground(STOP_FOREGROUND_REMOVE)
             openMainMenuForExtend()
@@ -229,12 +244,16 @@ class TimerOverlayService : Service() {
         }
 
         btnNo.setOnClickListener {
+            stopTimeoutAlarm()
+            val formattedPrice = RentalPricingCalculator.formatRupiahClean(currentNominalRupiah)
+            tvPaymentTitle.text = "OK. Silahkan bayar $formattedPrice"
             panelPrompt.visibility = View.GONE
             panelShutdown.visibility = View.VISIBLE
             startFifteenSecondShutdown(tvShutdownBig, tvShutdownSub, btnOperatorReset)
         }
 
         btnOperatorReset.setOnClickListener {
+            stopTimeoutAlarm()
             dismissTimeoutOverlay()
             stopForeground(STOP_FOREGROUND_REMOVE)
             openMainMenuForExtend()
@@ -267,7 +286,7 @@ class TimerOverlayService : Service() {
                 tvSubtext.text = "Mematikan layar TV... Silahkan selesaikan pembayaran."
                 btnOperatorReset.visibility = View.VISIBLE
                 btnOperatorReset.post { btnOperatorReset.requestFocus() }
-                playAlertBeep()
+                playSingleBeep()
                 TvShutdownManager.triggerTvShutdown(applicationContext)
             }
         }.start()
@@ -283,10 +302,52 @@ class TimerOverlayService : Service() {
         startActivity(intent)
     }
 
-    private fun playAlertBeep() {
+    private fun startTimeoutAlarm() {
+        stopTimeoutAlarm()
         try {
-            val toneGen = ToneGenerator(AudioManager.STREAM_ALARM, 95)
-            toneGen.startTone(ToneGenerator.TONE_PROP_BEEP2, 600)
+            val alarmUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+            if (alarmUri != null) {
+                activeRingtone = RingtoneManager.getRingtone(applicationContext, alarmUri)?.apply {
+                    play()
+                }
+            }
+        } catch (_: Exception) {
+        }
+
+        playSingleBeep()
+        alarmToneTimer = object : CountDownTimer(120_000L, 1_800L) {
+            override fun onTick(millisUntilFinished: Long) {
+                playSingleBeep()
+                try {
+                    if (activeRingtone?.isPlaying == false) {
+                        activeRingtone?.play()
+                    }
+                } catch (_: Exception) {
+                }
+            }
+
+            override fun onFinish() {
+                stopTimeoutAlarm()
+            }
+        }.start()
+    }
+
+    private fun stopTimeoutAlarm() {
+        alarmToneTimer?.cancel()
+        alarmToneTimer = null
+        try {
+            activeRingtone?.stop()
+        } catch (_: Exception) {
+        }
+        activeRingtone = null
+    }
+
+    private fun playSingleBeep() {
+        try {
+            val toneGen = ToneGenerator(AudioManager.STREAM_ALARM, 100)
+            toneGen.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, 700)
         } catch (_: Exception) {
         }
     }
@@ -354,6 +415,7 @@ class TimerOverlayService : Service() {
 
     override fun onDestroy() {
         stopAllTimers()
+        stopTimeoutAlarm()
         removeAllOverlays()
         wakeLock?.let {
             if (it.isHeld) it.release()
@@ -370,6 +432,7 @@ class TimerOverlayService : Service() {
 
         const val EXTRA_PACKAGE_TITLE = "extra_package_title"
         const val EXTRA_DURATION_SECONDS = "extra_duration_seconds"
+        const val EXTRA_NOMINAL_RUPIAH = "extra_nominal_rupiah"
         const val EXTRA_IS_RUNNING = "extra_is_running"
         const val EXTRA_REMAINING_SECONDS = "extra_remaining_seconds"
 

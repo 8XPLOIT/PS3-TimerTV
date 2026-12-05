@@ -12,8 +12,8 @@ data class RentalPackage(
 object RentalPricingCalculator {
 
     const val MIN_CUSTOM_NOMINAL = 12_000L
-    const val MIN_CUSTOM_TIME_MINUTES = 5L
-    const val TIME_STEP_MINUTES = 5L
+    const val MIN_CUSTOM_TIME_MINUTES = 10L
+    const val TIME_STEP_MINUTES = 10L
     const val TIME_STEP_COST_RUPIAH = 1_000L
 
     private const val BASE_HOURLY_RATE = 6_000L
@@ -66,7 +66,7 @@ object RentalPricingCalculator {
         return minutes >= MIN_CUSTOM_TIME_MINUTES
     }
 
-    // Minimal 5 menit = Rp1000,-; setiap kelipatan 5 menit berikutnya +Rp1000,-
+    // Minimal 10 menit = Rp1000,-; setiap blok 10 menit berikutnya +Rp1000,-
     fun calculateCustomTimeCostRupiah(minutes: Long): Long {
         if (!isValidCustomMinutes(minutes)) return 0L
         val blocks = (minutes + TIME_STEP_MINUTES - 1L) / TIME_STEP_MINUTES
@@ -110,5 +110,10 @@ object RentalPricingCalculator {
     fun formatRupiah(amount: Long): String {
         val formatter = NumberFormat.getInstance(Locale("in", "ID"))
         return "Rp ${formatter.format(amount)},-"
+    }
+
+    fun formatRupiahClean(amount: Long): String {
+        val formatter = NumberFormat.getInstance(Locale("in", "ID"))
+        return "Rp${formatter.format(amount)}"
     }
 }

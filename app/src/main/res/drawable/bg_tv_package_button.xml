@@ -3,21 +3,18 @@
     <item android:state_focused="true">
         <shape android:shape="rectangle">
             <solid android:color="@color/accent_crimson" />
-            <stroke android:width="4dp" android:color="@color/focus_ring" />
             <corners android:radius="14dp" />
         </shape>
     </item>
     <item android:state_pressed="true">
         <shape android:shape="rectangle">
             <solid android:color="@color/accent_crimson_dark" />
-            <stroke android:width="3dp" android:color="@color/focus_ring" />
             <corners android:radius="14dp" />
         </shape>
     </item>
     <item>
         <shape android:shape="rectangle">
             <solid android:color="@color/surface_indigo_card" />
-            <stroke android:width="2dp" android:color="@color/border_indigo" />
             <corners android:radius="14dp" />
         </shape>
     </item>

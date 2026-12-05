@@ -2,7 +2,9 @@ package com.ps3timer.nemo.ui
 
 import android.Manifest
 import android.app.AlertDialog
+import android.app.admin.DevicePolicyManager
 import android.content.BroadcastReceiver
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -27,8 +29,9 @@ import androidx.core.content.ContextCompat
 import com.ps3timer.nemo.R
 import com.ps3timer.nemo.model.RentalPackage
 import com.ps3timer.nemo.model.RentalPricingCalculator
+import com.ps3timer.nemo.receiver.TvDeviceAdminReceiver
 import com.ps3timer.nemo.service.TimerOverlayService
-import com.ps3timer.nemo.service.TvPowerAccessibilityService
+import com.ps3timer.nemo.util.TvShutdownManager
 
 class MainActivity : AppCompatActivity() {
 
@@ -129,7 +132,7 @@ class MainActivity : AppCompatActivity() {
         btnPkgCustomTime.setOnClickListener { showCustomTimeDialog() }
 
         btnOverlayPermission.setOnClickListener { openOverlayPermissionSettings() }
-        btnAutoStandbySetup.setOnClickListener { openAccessibilitySettings() }
+        btnAutoStandbySetup.setOnClickListener { activateTvAutoShutdown() }
 
         btnBackToGame.setOnClickListener {
             moveTaskToBack(true)
@@ -176,6 +179,7 @@ class MainActivity : AppCompatActivity() {
             action = TimerOverlayService.ACTION_START_TIMER
             putExtra(TimerOverlayService.EXTRA_PACKAGE_TITLE, rentalPackage.title)
             putExtra(TimerOverlayService.EXTRA_DURATION_SECONDS, rentalPackage.durationSeconds)
+            putExtra(TimerOverlayService.EXTRA_NOMINAL_RUPIAH, rentalPackage.nominalRupiah)
         }
         ContextCompat.startForegroundService(this, serviceIntent)
 
@@ -307,10 +311,10 @@ class MainActivity : AppCompatActivity() {
         val dialogView = layoutInflater.inflate(R.layout.dialog_custom_time, null)
         val etMinutes = dialogView.findViewById<EditText>(R.id.etCustomMinutes)
         val btnOkTime = dialogView.findViewById<Button>(R.id.btnOkTime)
-        val btnMinus5Min = dialogView.findViewById<Button>(R.id.btnMinus5Min)
-        val btnPlus5Min = dialogView.findViewById<Button>(R.id.btnPlus5Min)
-        val btnPlus15Min = dialogView.findViewById<Button>(R.id.btnPlus15Min)
-        val btnReset5Min = dialogView.findViewById<Button>(R.id.btnReset5Min)
+        val btnMinus10Min = dialogView.findViewById<Button>(R.id.btnMinus10Min)
+        val btnPlus10Min = dialogView.findViewById<Button>(R.id.btnPlus10Min)
+        val btnPlus30Min = dialogView.findViewById<Button>(R.id.btnPlus30Min)
+        val btnReset10Min = dialogView.findViewById<Button>(R.id.btnReset10Min)
         val tvCostAndTime = dialogView.findViewById<TextView>(R.id.tvCalculatedTimeCost)
         val tvValidation = dialogView.findViewById<TextView>(R.id.tvTimeValidationMsg)
         val btnCancel = dialogView.findViewById<Button>(R.id.btnCancelTime)
@@ -329,13 +333,13 @@ class MainActivity : AppCompatActivity() {
                 val cost = RentalPricingCalculator.calculateCustomTimeCostRupiah(minutes)
                 val readable = RentalPricingCalculator.formatDurationReadable(minutes * 60L)
                 tvCostAndTime.text = "Biaya: ${RentalPricingCalculator.formatRupiah(cost)} • $readable"
-                tvValidation.text = "Valid: Minimal 5 menit seharga Rp1000,- per 5 menit."
+                tvValidation.text = "Valid: Minimal 10 menit tambahan waktu seharga Rp1000,-."
                 tvValidation.setTextColor(getColor(R.color.text_secondary))
                 btnConfirm.isEnabled = true
                 btnConfirm.alpha = 1.0f
             } else {
                 tvCostAndTime.text = "Biaya: Tidak Tersedia"
-                tvValidation.text = "Minimal 5 menit tambahan waktu seharga Rp1000,-."
+                tvValidation.text = "Minimal 10 menit tambahan waktu seharga Rp1000,-."
                 tvValidation.setTextColor(getColor(R.color.accent_amber))
                 btnConfirm.isEnabled = false
                 btnConfirm.alpha = 0.45f
@@ -357,7 +361,7 @@ class MainActivity : AppCompatActivity() {
             } else {
                 Toast.makeText(
                     this,
-                    "Minimal 5 menit tambahan waktu seharga Rp1000,-.",
+                    "Minimal 10 menit tambahan waktu seharga Rp1000,-.",
                     Toast.LENGTH_SHORT
                 ).show()
             }
@@ -389,11 +393,11 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnOkTime.setOnClickListener { applyOkTimeAction() }
-        btnMinus5Min.setOnClickListener { adjustMinutesBy(-5L) }
-        btnPlus5Min.setOnClickListener { adjustMinutesBy(5L) }
-        btnPlus15Min.setOnClickListener { adjustMinutesBy(15L) }
-        btnReset5Min.setOnClickListener {
-            etMinutes.setText("5")
+        btnMinus10Min.setOnClickListener { adjustMinutesBy(-10L) }
+        btnPlus10Min.setOnClickListener { adjustMinutesBy(10L) }
+        btnPlus30Min.setOnClickListener { adjustMinutesBy(30L) }
+        btnReset10Min.setOnClickListener {
+            etMinutes.setText("10")
             etMinutes.setSelection(etMinutes.text.length)
         }
 
@@ -435,12 +439,77 @@ class MainActivity : AppCompatActivity() {
             "Izin Overlay: WAJIB AKTIFKAN"
         }
 
-        val standbyGranted = TvPowerAccessibilityService.instance != null
-        btnAutoStandbySetup.text = if (standbyGranted) {
-            "Auto-Shutdown: AKTIF"
+        val shutdownReady = TvShutdownManager.isAnyShutdownMethodReady(this)
+        btnAutoStandbySetup.text = if (shutdownReady) {
+            "Auto-Shutdown TV: AKTIF"
         } else {
-            "Auto-Shutdown: AKTIFKAN"
+            "Auto-Shutdown TV: AKTIFKAN"
         }
+    }
+
+    private fun activateTvAutoShutdown() {
+        if (TvShutdownManager.isDeviceAdminActive(this)) {
+            Toast.makeText(
+                this,
+                "Auto-Shutdown TV sudah AKTIF. Layar TV akan otomatis mati/standby saat waktu habis.",
+                Toast.LENGTH_LONG
+            ).show()
+            return
+        }
+
+        try {
+            val adminComponent = ComponentName(this, TvDeviceAdminReceiver::class.java)
+            val intent = Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
+                putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, adminComponent)
+                putExtra(
+                    DevicePolicyManager.EXTRA_ADD_EXPLANATION,
+                    getString(R.string.device_admin_desc)
+                )
+            }
+            startActivityForResult(intent, REQ_CODE_DEVICE_ADMIN)
+        } catch (_: Exception) {
+            showShutdownSetupFallbackDialog()
+        }
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQ_CODE_DEVICE_ADMIN) {
+            refreshPermissionIndicators()
+            if (TvShutdownManager.isDeviceAdminActive(this)) {
+                Toast.makeText(
+                    this,
+                    "Berhasil! Auto-Shutdown TV sekarang AKTIF.",
+                    Toast.LENGTH_LONG
+                ).show()
+            } else {
+                showShutdownSetupFallbackDialog()
+            }
+        }
+    }
+
+    private fun showShutdownSetupFallbackDialog() {
+        val message = buildString {
+            append("Pada beberapa firmware Google TV, menu Aksesibilitas untuk APK luar dibatasi oleh sistem.")
+            append("\n\n")
+            append("Gunakan salah satu cara berikut agar TV otomatis mati/standby saat waktu habis:")
+            append("\n")
+            append("1. Setelan TV > Aplikasi > Keamanan & Pembatasan > Admin Perangkat > Aktifkan 'PS3 Timer Auto-Standby TV'.")
+            append("\n")
+            append("2. Atau aktifkan HDMI-CEC di Setelan TV agar TV ikut standby otomatis.")
+        }
+
+        AlertDialog.Builder(this)
+            .setTitle("Pengaturan Auto-Shutdown TV")
+            .setMessage(message)
+            .setPositiveButton("Buka Aksesibilitas") { _, _ ->
+                try {
+                    startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                } catch (_: Exception) {
+                }
+            }
+            .setNegativeButton("Tutup", null)
+            .show()
     }
 
     private fun showOverlayPermissionGuideDialog() {
@@ -483,23 +552,6 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    private fun openAccessibilitySettings() {
-        try {
-            startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
-            Toast.makeText(
-                this,
-                "Pilih 'PS3 Timer Auto-Standby TV' lalu aktifkan agar TV otomatis standby saat waktu habis.",
-                Toast.LENGTH_LONG
-            ).show()
-        } catch (_: Exception) {
-            Toast.makeText(
-                this,
-                "Buka Setelan > Aksesibilitas > PS3 Timer Auto-Standby TV",
-                Toast.LENGTH_LONG
-            ).show()
-        }
-    }
-
     private fun requestNotificationPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
@@ -516,5 +568,6 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_FROM_TIMEOUT_EXTEND = "extra_from_timeout_extend"
+        private const val REQ_CODE_DEVICE_ADMIN = 202
     }
 }

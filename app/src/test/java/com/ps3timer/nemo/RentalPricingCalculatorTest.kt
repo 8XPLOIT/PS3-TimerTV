@@ -32,27 +32,29 @@ class RentalPricingCalculatorTest {
     }
 
     @Test
-    fun customTimeMinimum5MinutesCosts1000() {
+    fun customTimeMinimum10MinutesCosts1000() {
         assertFalse(RentalPricingCalculator.isValidCustomMinutes(0L))
-        assertFalse(RentalPricingCalculator.isValidCustomMinutes(4L))
-        assertNull(RentalPricingCalculator.buildCustomTimePackage(4L))
+        assertFalse(RentalPricingCalculator.isValidCustomMinutes(5L))
+        assertFalse(RentalPricingCalculator.isValidCustomMinutes(9L))
+        assertNull(RentalPricingCalculator.buildCustomTimePackage(9L))
 
-        assertTrue(RentalPricingCalculator.isValidCustomMinutes(5L))
-        assertEquals(1_000L, RentalPricingCalculator.calculateCustomTimeCostRupiah(5L))
-        assertEquals(2_000L, RentalPricingCalculator.calculateCustomTimeCostRupiah(10L))
-        assertEquals(3_000L, RentalPricingCalculator.calculateCustomTimeCostRupiah(15L))
+        assertTrue(RentalPricingCalculator.isValidCustomMinutes(10L))
+        assertEquals(1_000L, RentalPricingCalculator.calculateCustomTimeCostRupiah(10L))
+        assertEquals(2_000L, RentalPricingCalculator.calculateCustomTimeCostRupiah(20L))
+        assertEquals(3_000L, RentalPricingCalculator.calculateCustomTimeCostRupiah(30L))
 
-        val pkg = RentalPricingCalculator.buildCustomTimePackage(5L)
+        val pkg = RentalPricingCalculator.buildCustomTimePackage(10L)
         assertNotNull(pkg)
-        assertEquals(300L, pkg!!.durationSeconds)
+        assertEquals(600L, pkg!!.durationSeconds)
         assertEquals(1_000L, pkg.nominalRupiah)
     }
 
     @Test
-    fun formatsClockHMSAccurately() {
+    fun formatsRupiahCleanAndClockHMSAccurately() {
+        assertEquals("Rp6.000", RentalPricingCalculator.formatRupiahClean(6_000L))
+        assertEquals("Rp15.000", RentalPricingCalculator.formatRupiahClean(15_000L))
         assertEquals("01:00:00", RentalPricingCalculator.formatClockHMS(3_600L))
-        assertEquals("02:50:00", RentalPricingCalculator.formatClockHMS(10_200L))
-        assertEquals("00:00:15", RentalPricingCalculator.formatClockHMS(15L))
+        assertEquals("00:10:00", RentalPricingCalculator.formatClockHMS(600L))
         assertEquals("00:00:00", RentalPricingCalculator.formatClockHMS(0L))
     }
 }

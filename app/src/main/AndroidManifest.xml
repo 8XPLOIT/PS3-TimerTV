@@ -45,6 +45,20 @@
                 android:value="floating_ps3_rental_timer_overlay" />
         </service>
 
+        <receiver
+            android:name=".receiver.TvDeviceAdminReceiver"
+            android:description="@string/device_admin_desc"
+            android:exported="true"
+            android:label="@string/device_admin_label"
+            android:permission="android.permission.BIND_DEVICE_ADMIN">
+            <meta-data
+                android:name="android.app.device_admin"
+                android:resource="@xml/device_admin_policies" />
+            <intent-filter>
+                <action android:name="android.app.action.DEVICE_ADMIN_ENABLED" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name=".service.TvPowerAccessibilityService"
             android:exported="true"

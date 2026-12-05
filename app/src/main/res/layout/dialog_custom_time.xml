@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="760dp"
     android:layout_height="wrap_content"
-    android:background="@drawable/bg_hud_frame_normal"
+    android:background="@drawable/bg_modal_panel"
     android:orientation="vertical"
     android:padding="30dp">
 
@@ -18,7 +18,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:text="Minimal 5 menit tambahan waktu seharga Rp1000,- (kelipatan Rp 1.000 per 5 menit)."
+        android:text="Minimal 10 menit tambahan waktu seharga Rp1000,- (Rp 1.000 per 10 menit)."
         android:textColor="@color/text_secondary"
         android:textSize="15sp" />
 
@@ -37,15 +37,15 @@
             android:layout_weight="1"
             android:background="@drawable/bg_input_field"
             android:fontFeatureSettings="tnum"
-            android:hint="Minimal 5 menit"
+            android:hint="Minimal 10 menit"
             android:imeOptions="actionDone"
             android:inputType="number"
             android:maxLength="5"
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
-            android:text="5"
+            android:text="10"
             android:textColor="@color/text_primary"
-            android:textColorHint="@color/border_strong"
+            android:textColorHint="@color/text_secondary"
             android:textSize="26sp"
             android:textStyle="bold" />
 
@@ -55,6 +55,7 @@
             android:layout_height="64dp"
             android:background="@drawable/bg_tv_custom_button"
             android:focusable="true"
+            android:stateListAnimator="@null"
             android:text="OK"
             android:textAllCaps="true"
             android:textColor="@color/text_primary"
@@ -69,55 +70,59 @@
         android:orientation="horizontal">
 
         <Button
-            android:id="@+id/btnMinus5Min"
+            android:id="@+id/btnMinus10Min"
             android:layout_width="0dp"
             android:layout_height="50dp"
             android:layout_marginEnd="8dp"
             android:layout_weight="1"
             android:background="@drawable/bg_tv_action_secondary"
             android:focusable="true"
-            android:text="- 5 Menit"
+            android:stateListAnimator="@null"
+            android:text="- 10 Menit"
             android:textAllCaps="false"
             android:textColor="@color/text_primary"
             android:textSize="14sp"
             android:textStyle="bold" />
 
         <Button
-            android:id="@+id/btnPlus5Min"
+            android:id="@+id/btnPlus10Min"
             android:layout_width="0dp"
             android:layout_height="50dp"
             android:layout_marginEnd="8dp"
             android:layout_weight="1"
             android:background="@drawable/bg_tv_action_secondary"
             android:focusable="true"
-            android:text="+ 5 Menit"
+            android:stateListAnimator="@null"
+            android:text="+ 10 Menit"
             android:textAllCaps="false"
             android:textColor="@color/text_primary"
             android:textSize="14sp"
             android:textStyle="bold" />
 
         <Button
-            android:id="@+id/btnPlus15Min"
+            android:id="@+id/btnPlus30Min"
             android:layout_width="0dp"
             android:layout_height="50dp"
             android:layout_marginEnd="8dp"
             android:layout_weight="1"
             android:background="@drawable/bg_tv_action_secondary"
             android:focusable="true"
-            android:text="+ 15 Menit"
+            android:stateListAnimator="@null"
+            android:text="+ 30 Menit"
             android:textAllCaps="false"
             android:textColor="@color/text_primary"
             android:textSize="14sp"
             android:textStyle="bold" />
 
         <Button
-            android:id="@+id/btnReset5Min"
+            android:id="@+id/btnReset10Min"
             android:layout_width="0dp"
             android:layout_height="50dp"
             android:layout_weight="1"
             android:background="@drawable/bg_tv_action_secondary"
             android:focusable="true"
-            android:text="Min 5 Menit"
+            android:stateListAnimator="@null"
+            android:text="Min 10 Menit"
             android:textAllCaps="false"
             android:textColor="@color/text_primary"
             android:textSize="14sp"
@@ -136,7 +141,7 @@
             android:id="@+id/tvCalculatedTimeCost"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Biaya: Rp1000,- • Durasi: 5 Menit"
+            android:text="Biaya: Rp1000,- • Durasi: 10 Menit"
             android:textColor="@color/text_primary"
             android:textSize="21sp"
             android:textStyle="bold" />
@@ -146,7 +151,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Valid: Minimal 5 menit tambahan waktu seharga Rp1000,-."
+            android:text="Valid: Minimal 10 menit tambahan waktu seharga Rp1000,-."
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
     </LinearLayout>
@@ -165,6 +170,7 @@
             android:layout_marginEnd="14dp"
             android:background="@drawable/bg_tv_action_secondary"
             android:focusable="true"
+            android:stateListAnimator="@null"
             android:text="Batal"
             android:textAllCaps="false"
             android:textColor="@color/text_primary"
@@ -177,6 +183,7 @@
             android:layout_height="58dp"
             android:background="@drawable/bg_tv_package_button"
             android:focusable="true"
+            android:stateListAnimator="@null"
             android:text="Mulai Waktu"
             android:textAllCaps="false"
             android:textColor="@color/text_primary"

@@ -20,14 +20,15 @@
     <string name="pkg_custom_price_sub">Masukkan Nominal Harga • Minimal Rp 12.000</string>
 
     <string name="pkg_custom_time">Custom Waktu</string>
-    <string name="pkg_custom_time_sub">Minimal 5 Menit Tambahan • Rp1000,- per 5 Menit</string>
+    <string name="pkg_custom_time_sub">Minimal 10 Menit • Rp1000,- per 10 Menit</string>
 
-    <string name="hud_header">PS3 TIMER • SISA WAKTU</string>
-    <string name="hud_warning_header">HAMPIR HABIS • SISA WAKTU</string>
+    <string name="hud_header">SISA WAKTU</string>
+    <string name="hud_warning_header">HAMPIR HABIS</string>
     <string name="timeout_question">Waktu Anda Habis. Tambah Waktu?</string>
     <string name="btn_yes">YA</string>
     <string name="btn_no">TIDAK</string>
-    <string name="shutdown_message">OK. Sekarang silahkan bayar!</string>
-    <string name="accessibility_service_label">PS3 Timer Auto-Standby TV</string>
-    <string name="accessibility_service_desc">Mengizinkan PS3 Timer mematikan layar atau mengaktifkan mode standby TV secara otomatis ketika hitungan mundur pembayaran selesai.</string>
+    <string name="device_admin_label">PS3 Timer Auto-Standby TV</string>
+    <string name="device_admin_desc">Mengizinkan PS3 Timer mematikan layar TV (Sleep/Standby) secara otomatis ketika waktu rental habis.</string>
+    <string name="accessibility_service_label">PS3 Timer Aksesibilitas Standby TV</string>
+    <string name="accessibility_service_desc">Alternatif mematikan layar TV otomatis saat waktu rental habis.</string>
 </resources>
