@@ -7,7 +7,6 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.WAKE_LOCK" />
 
-    <!-- touchscreen=false is required so Google TV launcher lists the app on TCL 32V5C -->
     <uses-feature
         android:name="android.hardware.touchscreen"
         android:required="false" />
@@ -18,9 +17,9 @@
     <application
         android:allowBackup="true"
         android:banner="@drawable/tv_banner"
-        android:icon="@drawable/ic_launcher_ps3"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:roundIcon="@drawable/ic_launcher_ps3"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/Theme.PS3Timer">
 
@@ -36,7 +35,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Android 14 (API 34) requires explicit specialUse foregroundServiceType -->
         <service
             android:name=".service.TimerOverlayService"
             android:enabled="true"
@@ -47,7 +45,6 @@
                 android:value="floating_ps3_rental_timer_overlay" />
         </service>
 
-        <!-- Optional non-root screen-lock / standby trigger for Google TV timeout shutdown -->
         <service
             android:name=".service.TvPowerAccessibilityService"
             android:exported="true"

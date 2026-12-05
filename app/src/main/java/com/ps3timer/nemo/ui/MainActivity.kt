@@ -180,7 +180,6 @@ class MainActivity : AppCompatActivity() {
             Toast.LENGTH_LONG
         ).show()
 
-        // Minimize app so user can immediately switch to PS3 HDMI input with HUD in top-right
         moveTaskToBack(true)
     }
 
@@ -319,7 +318,6 @@ class MainActivity : AppCompatActivity() {
             )
             startActivity(intent)
         } catch (_: Exception) {
-            // Some Google TV firmware builds omit per-package overlay intent
             try {
                 startActivity(Intent(Settings.ACTION_APPLICATION_SETTINGS))
             } catch (_: Exception) {

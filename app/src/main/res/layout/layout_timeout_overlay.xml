@@ -8,7 +8,6 @@
     android:focusable="true"
     android:padding="48dp">
 
-    <!-- Step 1: Time Expired Prompt (YA / TIDAK) -->
     <LinearLayout
         android:id="@+id/panelTimeExpiredPrompt"
         android:layout_width="760dp"
@@ -81,7 +80,6 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Step 2: Payment & 15-Second TV Shutdown Countdown -->
     <LinearLayout
         android:id="@+id/panelShutdownCountdown"
         android:layout_width="820dp"

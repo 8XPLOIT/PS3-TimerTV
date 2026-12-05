@@ -97,7 +97,7 @@ class TimerOverlayService : Service() {
         )
 
         return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(R.drawable.ic_launcher_ps3)
+            .setSmallIcon(R.drawable.ic_notification_ps3)
             .setContentTitle(getString(R.string.app_name))
             .setContentText(contentText)
             .setOngoing(true)
@@ -150,7 +150,6 @@ class TimerOverlayService : Service() {
             val inflater = LayoutInflater.from(this)
             val view = inflater.inflate(R.layout.layout_floating_timer, null)
 
-            // Non-focusable flags keep D-pad control in the underlying PS3 HDMI input or game
             val params = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
@@ -204,7 +203,6 @@ class TimerOverlayService : Service() {
         val inflater = LayoutInflater.from(this)
         val view = inflater.inflate(R.layout.layout_timeout_overlay, null)
 
-        // Focusable full-screen window captures D-pad remote even when user is watching HDMI
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -290,7 +288,6 @@ class TimerOverlayService : Service() {
             val toneGen = ToneGenerator(AudioManager.STREAM_ALARM, 95)
             toneGen.startTone(ToneGenerator.TONE_PROP_BEEP2, 600)
         } catch (_: Exception) {
-            // Audio device may be muted or routed via ARC
         }
     }
 

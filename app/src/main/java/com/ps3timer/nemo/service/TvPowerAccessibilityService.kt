@@ -11,11 +11,9 @@ class TvPowerAccessibilityService : AccessibilityService() {
     }
 
     override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        // Event stream unused; service is bound solely for global standby/lock action
     }
 
     override fun onInterrupt() {
-        // No continuous feedback stream to interrupt
     }
 
     override fun onDestroy() {

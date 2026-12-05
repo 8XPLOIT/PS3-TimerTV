@@ -21,17 +21,12 @@ class RentalPricingCalculatorTest {
     @Test
     fun acceptsNominal12000AndAboveWithProportionalTime() {
         assertTrue(RentalPricingCalculator.isValidCustomNominal(12_000L))
-        // Rp 12.000 -> 2 hours (7200 seconds)
         assertEquals(7_200L, RentalPricingCalculator.calculateCustomDurationSeconds(12_000L))
-
-        // Rp 17.000 -> 2 hours 50 minutes (170 minutes = 10200 seconds)
         assertEquals(10_200L, RentalPricingCalculator.calculateCustomDurationSeconds(17_000L))
         assertEquals(
             "2 Jam 50 Menit (170 Menit)",
             RentalPricingCalculator.formatDurationReadable(10_200L)
         )
-
-        // Rp 24.000 -> 4 hours (14400 seconds)
         assertEquals(14_400L, RentalPricingCalculator.calculateCustomDurationSeconds(24_000L))
     }
 

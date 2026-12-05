@@ -43,10 +43,6 @@ object RentalPricingCalculator {
         return nominalRupiah >= MIN_CUSTOM_NOMINAL
     }
 
-    /**
-     * Proportional rate based on Rp 6.000/hour (Rp 100/minute, 0.6s per Rp 1).
-     * Rejects any amount below Rp 12.000 by returning 0.
-     */
     fun calculateCustomDurationSeconds(nominalRupiah: Long): Long {
         if (!isValidCustomNominal(nominalRupiah)) return 0L
         return (nominalRupiah * SECONDS_PER_HOUR) / BASE_HOURLY_RATE

@@ -8,11 +8,6 @@ import com.ps3timer.nemo.service.TvPowerAccessibilityService
 
 object TvShutdownManager {
 
-    /**
-     * Executes multi-tier shutdown/standby sequence tailored for TCL 32V5C Google TV (Android 14).
-     * 1. AccessibilityService GLOBAL_ACTION_LOCK_SCREEN puts panel into standby without root.
-     * 2. Shell/ADB fallbacks attempt reboot -p, svc power shutdown, or KEYCODE_POWER (26).
-     */
     fun triggerTvShutdown(context: Context): Boolean {
         val accessibilityService = TvPowerAccessibilityService.instance
         if (accessibilityService != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
@@ -35,7 +30,6 @@ object TvShutdownManager {
                 val exitCode = process.waitFor()
                 if (exitCode == 0) return true
             } catch (_: Exception) {
-                // Non-privileged shell is expected on stock unrooted firmware
             }
         }
 

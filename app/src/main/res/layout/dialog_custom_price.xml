@@ -41,7 +41,6 @@
         android:textSize="28sp"
         android:textStyle="bold" />
 
-    <!-- Quick D-Pad Adjustment Row for effortless TV Remote input -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -104,7 +103,6 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Live Calculation Result / Validation Error Box -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -132,7 +130,6 @@
             android:textSize="15sp" />
     </LinearLayout>
 
-    <!-- Action Buttons -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

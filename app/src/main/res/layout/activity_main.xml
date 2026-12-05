@@ -9,7 +9,6 @@
     android:paddingEnd="48dp"
     android:paddingBottom="32dp">
 
-    <!-- Top Header & System Permission Bar -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -71,7 +70,6 @@
             android:textStyle="bold" />
     </LinearLayout>
 
-    <!-- Active Session Control Strip (Visible only when a timer is actively running) -->
     <LinearLayout
         android:id="@+id/layoutActiveSession"
         android:layout_width="match_parent"
@@ -153,7 +151,6 @@
         android:textSize="18sp"
         android:textStyle="bold" />
 
-    <!-- Row 1: 1 Jam & 2 Jam Extra-Large Buttons -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -226,7 +223,6 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Row 2: 3 Jam & 4 Jam Extra-Large Buttons -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -302,7 +298,6 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Row 3: Full-Width Extra-Large Custom Nominal Button -->
     <LinearLayout
         android:id="@+id/btnPkgCustom"
         android:layout_width="match_parent"
