@@ -306,14 +306,26 @@ class TimerOverlayService : Service() {
         btnNo.setOnClickListener {
             isPromptVisible = false
             stopTimeoutAlarm()
-            val totalFormatted = RentalPricingCalculator.formatTotalCostRupiah(currentNominalRupiah)
+            val amountToPay = if (currentNominalRupiah > 0L) {
+                currentNominalRupiah
+            } else if (accumulatedTotalRupiah > 0L) {
+                accumulatedTotalRupiah
+            } else {
+                RentalPricingCalculator.PRESET_1_HOUR.nominalRupiah
+            }
+            val totalFormatted = RentalPricingCalculator.formatTotalCostRupiah(amountToPay)
+            tvPaymentTitle.visibility = View.VISIBLE
+            tvPaymentTitle.alpha = 1.0f
             tvPaymentTitle.text = "Total Biaya Rental PS3 Anda Adalah $totalFormatted"
+            tvPayQrisLabel.visibility = View.VISIBLE
             tvPayQrisLabel.text = "Bayar Pakai QRIS"
             layoutQrisPanel.visibility = View.VISIBLE
+            btnOperatorReset.visibility = View.VISIBLE
             btnOperatorReset.text = "Kembali Ke Menu Timer"
             panelPrompt.visibility = View.GONE
             panelShutdown.visibility = View.VISIBLE
-            startFifteenSecondShutdown(tvShutdownBig, tvShutdownSub, btnOperatorReset)
+            panelShutdown.bringToFront()
+            startFiveMinuteShutdown(tvShutdownBig, tvShutdownSub, btnOperatorReset)
         }
 
         btnOperatorReset.setOnClickListener {
@@ -330,24 +342,27 @@ class TimerOverlayService : Service() {
         btnYes.post { btnYes.requestFocus() }
     }
 
-    private fun startFifteenSecondShutdown(
+    private fun startFiveMinuteShutdown(
         tvBigCounter: TextView,
         tvSubtext: TextView,
         btnOperatorReset: Button
     ) {
         shutdownTimer?.cancel()
-        tvBigCounter.text = "15"
-        tvSubtext.text = "TV akan shutdown otomatis dalam 15 detik..."
+        val totalMillis = 300_000L // 5 menit
+        tvBigCounter.text = "05:00"
+        tvSubtext.text = "TV akan shutdown otomatis dalam 5 menit (05:00)..."
 
-        shutdownTimer = object : CountDownTimer(15_000L, 1_000L) {
+        shutdownTimer = object : CountDownTimer(totalMillis, 1_000L) {
             override fun onTick(millisUntilFinished: Long) {
-                val secLeft = ((millisUntilFinished + 999L) / 1000L).coerceIn(1L, 15L)
-                tvBigCounter.text = secLeft.toString()
-                tvSubtext.text = "TV akan shutdown otomatis dalam $secLeft detik..."
+                val secLeft = ((millisUntilFinished + 999L) / 1000L).coerceIn(1L, 300L)
+                val mins = secLeft / 60L
+                val secs = secLeft % 60L
+                tvBigCounter.text = String.format(java.util.Locale.US, "%02d:%02d", mins, secs)
+                tvSubtext.text = "TV akan shutdown otomatis dalam $mins menit $secs detik..."
             }
 
             override fun onFinish() {
-                tvBigCounter.text = "0"
+                tvBigCounter.text = "00:00"
                 tvSubtext.text = "Mematikan layar TV... Silahkan selesaikan pembayaran."
                 btnOperatorReset.visibility = View.VISIBLE
                 btnOperatorReset.post { btnOperatorReset.requestFocus() }

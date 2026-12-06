@@ -18,7 +18,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:text="Tarif proporsional: Rp 6.000/jam (Rp 100/menit). Minimal input Rp 12.000 ke atas."
+        android:text="Tarif normal: Rp 6.000/jam (Rp 100/menit). Minimal input Rp 12.000 ke atas."
         android:textColor="@color/text_secondary"
         android:textSize="15sp" />
 
