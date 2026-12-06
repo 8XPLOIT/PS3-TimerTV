@@ -105,7 +105,7 @@
             android:layout_height="wrap_content"
             android:gravity="center"
             android:maxLines="2"
-            android:text="Total Bayar Rental PS3 Anda Adalah Rp6.000,-"
+            android:text="Total Biaya Rental PS3 Anda Adalah Rp6.000,-"
             android:textColor="@color/text_primary"
             android:textSize="28sp"
             android:textStyle="bold" />
@@ -116,7 +116,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
-            android:text="Bayar Pakai QRIS"
+            android:text="Bayar Pakai CASH atau QRIS"
             android:textColor="@color/accent_amber"
             android:textSize="20sp"
             android:textStyle="bold" />
@@ -133,7 +133,7 @@
                 android:id="@+id/ivQrisCode"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                android:contentDescription="Bayar Pakai QRIS"
+                android:contentDescription="Bayar Pakai CASH atau QRIS"
                 android:scaleType="fitCenter"
                 android:src="@drawable/qr_payment_qris" />
         </FrameLayout>
@@ -167,6 +167,7 @@
             android:layout_marginTop="12dp"
             android:background="@drawable/bg_tv_action_secondary"
             android:focusable="true"
+            android:focusableInTouchMode="true"
             android:paddingStart="28dp"
             android:paddingEnd="28dp"
             android:stateListAnimator="@null"

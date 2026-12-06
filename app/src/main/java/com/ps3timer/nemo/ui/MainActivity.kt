@@ -55,6 +55,12 @@ class MainActivity : AppCompatActivity() {
 
     private val tickReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action == TimerOverlayService.ACTION_FINISH_APP) {
+                isAwaitingTimeoutExtendChoice = false
+                accumulatedRupiah = 0L
+                finishAffinity()
+                return
+            }
             if (intent?.action != TimerOverlayService.ACTION_TIMER_TICK) return
             val running = intent.getBooleanExtra(TimerOverlayService.EXTRA_IS_RUNNING, false)
             val remaining = intent.getLongExtra(TimerOverlayService.EXTRA_REMAINING_SECONDS, 0L)
@@ -147,7 +153,10 @@ class MainActivity : AppCompatActivity() {
             TimerOverlayService.lastRemainingSeconds,
             TimerOverlayService.lastPackageTitle
         )
-        val filter = IntentFilter(TimerOverlayService.ACTION_TIMER_TICK)
+        val filter = IntentFilter().apply {
+            addAction(TimerOverlayService.ACTION_TIMER_TICK)
+            addAction(TimerOverlayService.ACTION_FINISH_APP)
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             registerReceiver(tickReceiver, filter, Context.RECEIVER_NOT_EXPORTED)
         } else {

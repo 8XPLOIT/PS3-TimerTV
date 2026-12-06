@@ -1,89 +1,117 @@
 # PS3 Timer
 
-**PS3 Timer** adalah aplikasi timer rental PlayStation 3 untuk **Google TV** dan perangkat **Android** yang dirancang untuk memudahkan pengelolaan durasi bermain, perhitungan tarif, peringatan waktu habis, konfirmasi tagihan QRIS, hingga peniduran/penguncian layar TV secara otomatis[cite: 11, 17, 18, 20, 21, 22, 23, 24]. Aplikasi ini tetap berjalan di latar belakang dan menampilkan indikator waktu kecil di pojok kanan atas layar agar tidak mengganggu permainan ketika sumber TV dialihkan ke **HDMI PS3**[cite: 11, 17, 23].
+**PS3 Timer** adalah aplikasi timer rental PlayStation 3 untuk **Google TV** dan perangkat **Android** yang dirancang untuk memudahkan pengelolaan durasi bermain, perhitungan tarif kumulatif, peringatan waktu habis, konfirmasi pembayaran **CASH** maupun **QRIS**, serta peniduran/penguncian layar TV secara otomatis. Aplikasi berjalan di latar belakang dengan indikator sisa waktu mikro di pojok kanan atas layar sehingga tidak mengganggu tampilan game saat sumber TV dialihkan ke **HDMI PS3**.
 
 ---
 
 ## Ringkasan Pembaruan Terbaru
 
-Seluruh pembaruan terkini telah diselaraskan untuk pengalaman penggunaan yang konsisten, jelas, dan bebas efek transisi berlebih pada layar TV maupun Android[cite: 17, 20, 21, 22, 23, 24]:
-
-* **Antarmuka & Teks Selaras dengan Tampilan Terbaru:** Susunan menu utama, banner sesi aktif, serta dialog **Custom Harga** dan **Custom Waktu** menggunakan tata letak yang rapi, kontras tinggi, tanpa efek *zoom-in* saat fokus berpindah menggunakan remote atau sentuhan[cite: 17, 20, 21, 22, 23, 24].
-* **Alarm Peringatan 1 Menit Saat Waktu Habis:** Saat waktu sewa mencapai akhir, alarm berbunyi selama **1 menit (60 detik)** dan akan berhenti lebih awal segera setelah pengguna memilih **YA** atau **TIDAK**[cite: 17, 24].
-* **Perhitungan Tarif Kumulatif di Seluruh Sesi & Tambahan Waktu:** Jika pengguna kehabisan waktu lalu memilih **YA** untuk melanjutkan dan memilih paket, **Input Harga**, maupun **Tambah Waktu**, setiap nominal sesi atau perpanjangan dihitung dan diakumulasikan sehingga tidak ada waktu atau biaya yang terlewat[cite: 24].
-* **Pop-up Tagihan Akhir, QRIS, & Tombol Kembali ke Menu Timer:** Saat pengguna memilih **TIDAK** untuk mengakhiri sesi, layar menampilkan **`Total Biaya Rental PS3 Anda Adalah Rp...,-`**, diikuti label **`Bayar Pakai QRIS`**, kode QRIS berbingkai putih agar mudah dipindai, hitung mundur penutupan layar TV, serta tombol **`Kembali Ke Menu Timer`**[cite: 17, 18, 24].
-* **Tombol Kembali / Back Menuju Homescreen:** Jika pengguna menekan tombol **Kembali / Back** pada remote saat berada pada alur konfirmasi/perpanjangan setelah waktu habis tanpa menentukan pilihan, aplikasi menghentikan sesi/overlay dan langsung kembali ke **Homescreen** (keluar dari aplikasi)[cite: 24].
+* **Fokus Otomatis Tombol `Kembali Ke Menu Timer`:** Saat layar tagihan akhir dan hitung mundur muncul, tombol **`Kembali Ke Menu Timer`** langsung terpilih secara otomatis sehingga pengguna cukup menekan tombol **OK** pada remote TV untuk kembali ke menu utama.
+* **Keluar Aplikasi ke Homescreen dengan Tombol Kembali / Back:** Menekan tombol **Kembali / Back** pada remote TV saat dialog konfirmasi waktu habis maupun saat layar tagihan/hitung mundur berjalan akan langsung menghentikan seluruh layanan timer, menutup overlay, mengarahkan layar ke **Homescreen**, dan keluar dari aplikasi sepenuhnya.
+* **Label Metode Pembayaran Lengkap (`Bayar Pakai CASH atau QRIS`):** Layar pembayaran akhir menampilkan nominal total biaya (`Total Biaya Rental PS3 Anda Adalah Rp...,-`), keterangan **`Bayar Pakai CASH atau QRIS`**, serta kode QRIS berbingkai putih agar mudah dipindai dari jarak sofa/kursi rental.
+* **Hitung Mundur 5 Menit (`05:00`) Sebelum Auto-Shutdown TV:** Durasi hitung mundur pada layar pembayaran akhir diatur menjadi **5 menit (`05:00`)** agar pemain memiliki waktu cukup untuk membuka aplikasi *m-banking* atau *e-wallet* sebelum layar TV otomatis mati/standby.
+* **Alarm Peringatan 1 Menit & Tarif Kumulatif:** Alarm berbunyi selama **1 menit (60 detik)** saat waktu habis (berhenti seketika ketika **YA** atau **TIDAK** dipilih). Jika pemain memilih **YA** untuk menambah waktu lewat paket cepat, **Input Harga**, maupun **Tambah Waktu**, seluruh biaya sesi tetap terhitung dan dijumlahkan ke total tagihan akhir.
+* **Antarmuka Konsisten Tanpa Efek Zoom:** Seluruh tombol dan kartu menu menggunakan perubahan warna fokus yang tegas tanpa efek pembesaran (*zoom-in*) saat dinavigasi memakai remote TV.
 
 ---
 
 ## Fitur Utama
 
 ### 1. Pilihan Paket Cepat
-Tersedia pilihan paket durasi siap pakai dengan rincian waktu dan tarif yang jelas[cite: 11, 17, 22, 23]:
-* **1 Jam - Rp6000,-** (`60 Menit • Tarif Standar`)[cite: 17, 22, 23]
-* **2 Jam - Rp12.000,-** (`120 Menit • Tarif Standar`)[cite: 17, 22, 23]
-* **3 Jam - Rp15.000,-** (`180 Menit • Tarif Hemat Anjay!`)[cite: 17, 22, 23]
-* **4 Jam - Rp24.000,-** (`240 Menit • Tarif Standar`)[cite: 17, 22, 23]
+* **1 Jam - Rp6000,-** (`60 Menit • Tarif Standar`)
+* **2 Jam - Rp12.000,-** (`120 Menit • Tarif Standar`)
+* **3 Jam - Rp15.000,-** (`180 Menit • Tarif Hemat Anjay!`)
+* **4 Jam - Rp24.000,-** (`240 Menit • Tarif Standar`)
 
 ### 2. Custom Harga (`Input Harga`)
-* Memungkinkan memasukkan nominal harga sesuai kebutuhan mulai dari minimal **Rp 12.000** dengan perhitungan durasi otomatis (tarif proporsional **Rp 6.000/jam** atau **Rp 100/menit**)[cite: 11, 20, 24].
-* Dilengkapi tombol penyesuaian cepat (**`- Rp 1.000`**, **`+ Rp 1.000`**, **`+ Rp 5.000`**, **`Min 12.000`**), tombol **`OK`** untuk memastikan input, tombol **`Batal`**, serta tombol **`Mulai Waktu`**[cite: 11, 20, 24].
+* Masukkan nominal pembayaran mulai dari minimal **Rp 12.000** dengan perhitungan durasi otomatis berdasarkan tarif proporsional **Rp 6.000/jam** (**Rp 100/menit**).
+* Dilengkapi tombol penyesuaian cepat (**`- Rp 1.000`**, **`+ Rp 1.000`**, **`+ Rp 5.000`**, **`Min 12.000`**), tombol **`OK`**, tombol **`Batal`**, serta tombol **`Mulai Waktu`**.
 
 ### 3. Custom Waktu (`Tambah Waktu`)
-* Memungkinkan penambahan durasi bermain mulai dari minimal **10 menit** seharga **Rp1000,-** (`Rp 1.000 per 10 menit`, berlaku kelipatan blok 10 menit)[cite: 11, 21, 24].
-* Dilengkapi tombol penyesuaian cepat (**`- 10 Menit`**, **`+ 10 Menit`**, **`+ 30 Menit`**, **`Min 10 Menit`**), tombol **`OK`**, tombol **`Batal`**, serta tombol **`Mulai Waktu`**[cite: 11, 21, 24].
+* Tambahkan durasi bermain mulai dari minimal **10 menit** seharga **Rp1000,-** (`Rp 1.000 per 10 menit`, berlaku kelipatan blok 10 menit).
+* Dilengkapi tombol penyesuaian cepat (**`- 10 Menit`**, **`+ 10 Menit`**, **`+ 30 Menit`**, **`Min 10 Menit`**), tombol **`OK`**, tombol **`Batal`**, serta tombol **`Mulai Waktu`**.
 
 ### 4. Overlay Timer Mikro di Pojok Layar
-* Menampilkan sisa waktu dalam format **`HH:MM:SS`** berukuran ringkas di pojok kanan atas agar tetap terbaca selama bermain game di input HDMI PS3[cite: 11, 17, 23].
-* Indikator visual berubah saat sisa waktu memasuki **5 menit terakhir** sebagai penanda awal bagi pemain[cite: 11, 17].
+* Menampilkan sisa waktu dalam format **`HH:MM:SS`** berukuran ringkas di pojok kanan atas layar agar tetap terbaca selama bermain di input HDMI PS3.
+* Indikator berubah menjadi status peringatan (**`SISA`**) saat sisa waktu memasuki **5 menit terakhir**.
 
-### 5. Alarm, Kalkulasi Total, QRIS, & Auto-Shutdown TV
-* **Saat Waktu Habis:** Alarm berbunyi hingga **1 menit** dan memunculkan pertanyaan **`Waktu Anda Habis. Tambah Waktu?`** dengan pilihan **`YA`** dan **`TIDAK`**[cite: 17, 24].
-* **Jika Memilih `YA`:** Alarm berhenti dan aplikasi membuka menu agar pengguna dapat memilih paket, **Input Harga**, atau **Tambah Waktu** dengan perhitungan tarif yang terus terakumulasi[cite: 11, 24].
-* **Jika Memilih `TIDAK`:** Alarm berhenti dan muncul tampilan tagihan akhir:
-  * Judul nominal: **`Total Biaya Rental PS3 Anda Adalah Rp...,-`** (menyesuaikan total biaya rental yang dihitung)[cite: 24].
-  * Panduan pembayaran: **`Bayar Pakai QRIS`** lengkap dengan gambar QRIS di atas latar putih bersih[cite: 17, 24].
-  * Hitung mundur **15 detik** menuju aksi *shutdown* / *standby* layar TV serta tombol **`Kembali Ke Menu Timer`** untuk membuka kembali menu aplikasi[cite: 11, 17, 24].
-* **Auto-Shutdown / Standby TV:** Memanfaatkan **Admin Perangkat (Device Admin)** dengan cadangan dukungan *Accessibility Service*, perintah daya/sleep, serta pengembalian ke layar utama TV agar sesi HDMI PS3 tidak berlangsung tanpa batas[cite: 11, 17].
+### 5. Alarm, Konfirmasi Tagihan CASH/QRIS, & Auto-Shutdown TV
+* **Saat Waktu Habis:** Alarm berbunyi selama **1 menit** dan memunculkan dialog **`Waktu Anda Habis. Tambah Waktu?`** dengan pilihan **`YA`** dan **`TIDAK`**.
+* **Memilih `YA`:** Alarm berhenti dan aplikasi kembali ke menu untuk memilih paket, **Input Harga**, atau **Tambah Waktu** dengan akumulasi biaya yang tetap tercatat.
+* **Memilih `TIDAK`:** Alarm berhenti dan tampil panel pembayaran akhir:
+  * **`Total Biaya Rental PS3 Anda Adalah Rp...,-`**
+  * **`Bayar Pakai CASH atau QRIS`** beserta gambar kode QRIS.
+  * Hitung mundur **5 menit (`05:00`)** menuju *shutdown/standby* TV.
+  * Tombol **`Kembali Ke Menu Timer`** yang sudah otomatis terpilih sehingga cukup menekan **OK** di remote TV.
+* **Menekan Tombol Kembali / Back di Remote:** Menghentikan layanan dan overlay, kembali ke **Homescreen**, dan menutup aplikasi sepenuhnya.
+* **Auto-Shutdown / Standby TV:** Memanfaatkan **Admin Perangkat (Device Admin)** dengan cadangan *Accessibility Service*, perintah daya/sleep, serta pengembalian ke layar utama TV agar sesi HDMI PS3 tidak berjalan terus tanpa batas.
 
 ---
 
 ## Persiapan Awal Sebelum Dipakai
 
-1. **Pasang Aplikasi**
-   * Instal file APK **PS3 Timer** pada perangkat **Google TV** atau **Android** Anda[cite: 11].
+1. **Instal Aplikasi**
+   * Pasang file APK **PS3 Timer** di perangkat **Google TV** atau **Android**.
 2. **Aktifkan Izin Overlay (`Tampil di atas aplikasi lain`)**
-   * Tekan tombol **Izin Overlay** di bagian atas menu utama, lalu berikan izin **Tampil di atas aplikasi lain** untuk **PS3 Timer** agar timer mengambang dapat muncul di atas permainan atau input HDMI[cite: 11, 22].
-   * Alternatif melalui ADB (bila diperlukan pada perangkat Google TV tertentu):
+   * Tekan tombol **Izin Overlay** di bagian atas menu utama, lalu izinkan **PS3 Timer** agar timer mengambang dapat tampil di atas permainan atau input HDMI.
+   * Alternatif melalui ADB untuk Google TV:
      ```bash
      adb shell appops set com.ps3timer.nemo SYSTEM_ALERT_WINDOW allow
      ```
-    [cite: 17]
 3. **Aktifkan Auto-Shutdown TV**
-   * Tekan tombol **Auto-Shutdown TV** di bagian atas menu utama, lalu setujui aktivasi **Admin Perangkat** (`PS3 Timer Auto-Standby TV`) pada dialog yang muncul[cite: 11, 17, 22].
+   * Tekan tombol **Auto-Shutdown TV** di bagian atas menu utama, lalu setujui aktivasi **Admin Perangkat** (`PS3 Timer Auto-Standby TV`) pada dialog yang muncul.
 
 ---
 
 ## Panduan Penggunaan
 
 ### Memulai Sesi Bermain
-1. Buka **PS3 Timer**[cite: 11].
-2. Pilih salah satu paket cepat (**1 Jam**, **2 Jam**, **3 Jam**, atau **4 Jam**), atau atur durasi/biaya melalui **Input Harga** maupun **Tambah Waktu**[cite: 11, 22].
-3. Tekan mulai / **Mulai Waktu**—timer berjalan di latar belakang, menampilkan *overlay* di pojok kanan atas, lalu pindahkan sumber TV ke **HDMI PS3** bila belum[cite: 11, 17, 23].
+1. Buka aplikasi **PS3 Timer**.
+2. Pilih paket cepat (**1 Jam**, **2 Jam**, **3 Jam**, atau **4 Jam**), atau atur melalui **Input Harga** maupun **Tambah Waktu**.
+3. Setelah timer aktif, *overlay* hitung mundur muncul di pojok kanan atas layar; pindahkan input TV ke **HDMI PS3** bila belum.
 
-### Memeriksa atau Mengelola Sesi yang Sedang Jalan
-* Lihat sisa waktu langsung pada *overlay* di pojok kanan atas layar[cite: 11, 23].
-* Buka kembali **PS3 Timer** kapan saja untuk melihat banner **TIMER PS3 SEDANG BERJALAN**, menekan **Kembali ke Game**, atau menekan **Hentikan Timer**[cite: 17, 23].
+### Memeriksa atau Menghentikan Sesi Aktif
+* Sisa waktu dapat dipantau langsung melalui *overlay* di pojok kanan atas layar.
+* Buka kembali **PS3 Timer** untuk melihat banner **TIMER PS3 SEDANG BERJALAN**, menekan **Kembali ke Game**, atau menekan **Hentikan Timer**.
 
 ### Saat Waktu Habis
-* **Ingin Lanjut Bermain (`YA`):** Alarm langsung berhenti dan Anda diarahkan ke menu untuk memilih paket, **Input Harga**, atau **Tambah Waktu**. Total biaya tetap terhitung[cite: 11, 24].
-* **Selesai Bermain (`TIDAK`):** Alarm berhenti dan layar menampilkan **`Total Biaya Rental PS3 Anda Adalah Rp...,-`**, teks **`Bayar Pakai QRIS`**, kode QRIS, hitung mundur 15 detik sebelum TV *shutdown/standby*, serta tombol **`Kembali Ke Menu Timer`**[cite: 11, 17, 24].
-* **Menekan Tombol Kembali / Back di Remote:** Jika belum mengonfirmasi pilihan lanjut/tambah waktu setelah waktu habis lalu menekan **Kembali / Back**, aplikasi akan menghentikan sesi/overlay dan langsung kembali ke **Homescreen**[cite: 24].
+* Tekan **YA** untuk menambah waktu bermain (biaya tetap diakumulasikan ke total tagihan).
+* Tekan **TIDAK** untuk menampilkan **`Total Biaya Rental PS3 Anda Adalah Rp...,-`**, instruksi **`Bayar Pakai CASH atau QRIS`**, kode QRIS, dan hitung mundur **5 menit (`05:00`)**.
+* Tekan **OK** pada remote TV untuk langsung memilih tombol **`Kembali Ke Menu Timer`** yang sudah otomatis terfokus, atau tekan **Kembali / Back** pada remote TV untuk keluar dari aplikasi menuju **Homescreen**.
 
 ---
 
-## Tips & Catatan Operasional
+## Struktur Proyek
 
-* Pastikan volume media dan alarm TV berada pada tingkat yang cukup jelas agar bunyi peringatan waktu habis terdengar oleh pemain[cite: 11].
-* Jika **Auto-Shutdown TV** belum mematikan daya penuh pada merek atau model TV tertentu akibat pembatasan sistem pabrikan, periksa kembali status **Admin Perangkat** atau aktifkan **HDMI-CEC** pada pengaturan TV[cite: 11, 17].
-* Gunakan tombol arah dan tombol pilih pada remote TV (atau sentuhan/keyboard pada perangkat Android) untuk berpindah antar tombol maupun dialog dengan nyaman[cite: 11].
+```text
+PS3-TimerTV/
+├── .github/workflows/build-apk.yml          # Workflow build APK otomatis via GitHub Actions
+├── README.md                                # Dokumentasi pengguna & panduan fitur
+├── app/
+│   ├── build.gradle.kts                     # Konfigurasi modul aplikasi Android / Google TV
+│   └── src/
+│       ├── main/
+│       │   ├── AndroidManifest.xml          # Deklarasi Activity, Overlay Service, Device Admin & Accessibility
+│       │   ├── java/com/ps3timer/nemo/
+│       │   │   ├── model/
+│       │   │   │   └── RentalPricingCalculator.kt   # Logika paket, tarif proporsional, & format Rupiah
+│       │   │   ├── receiver/
+│       │   │   │   └── TvDeviceAdminReceiver.kt     # Receiver Admin Perangkat untuk Auto-Standby TV
+│       │   │   ├── service/
+│       │   │   │   ├── TimerOverlayService.kt       # Service overlay timer, alarm 1 menit, QRIS, & countdown 5 menit
+│       │   │   │   └── TvPowerAccessibilityService.kt # Cadangan aksi kunci layar via Accessibility
+│       │   │   ├── ui/
+│       │   │   │   └── MainActivity.kt              # Menu utama, dialog Input Harga & Tambah Waktu, navigasi Back
+│       │   │   └── util/
+│       │   │       └── TvShutdownManager.kt         # Eksekutor shutdown / standby layar TV berlapis
+│       │   └── res/
+│       │       ├── drawable/                        # Latar tombol fokus, bingkai HUD, & aset qr_payment_qris.png
+│       │       ├── layout/                          # XML layout menu utama, HUD pojok, dialog, & overlay tagihan
+│       │       ├── values/                          # Warna tema indigo, string teks UI, & gaya tema
+│       │       └── xml/                             # Konfigurasi Device Admin & Accessibility Service
+│       └── test/java/com/ps3timer/nemo/
+│           └── RentalPricingCalculatorTest.kt       # Unit test perhitungan harga & durasi
+├── build.gradle.kts
+├── gradle.properties
+└── settings.gradle.kts
+```

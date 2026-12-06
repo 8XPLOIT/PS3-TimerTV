@@ -102,6 +102,19 @@ class TimerOverlayService : Service() {
         return START_STICKY
     }
 
+    private fun exitEntireAppToHomescreen() {
+        isPromptVisible = false
+        stopAllTimers()
+        stopTimeoutAlarm()
+        removeAllOverlays()
+        accumulatedTotalRupiah = 0L
+        broadcastState(false, 0L, "", 0L)
+        sendBroadcast(Intent(ACTION_FINISH_APP).apply { setPackage(packageName) })
+        stopForeground(STOP_FOREGROUND_REMOVE)
+        goToHomescreen()
+        stopSelf()
+    }
+
     private fun goToHomescreen() {
         try {
             val homeIntent = Intent(Intent.ACTION_MAIN).apply {
@@ -252,17 +265,8 @@ class TimerOverlayService : Service() {
                 if (event.action == KeyEvent.ACTION_UP &&
                     (event.keyCode == KeyEvent.KEYCODE_BACK || event.keyCode == KeyEvent.KEYCODE_ESCAPE)
                 ) {
-                    if (isPromptVisible) {
-                        stopAllTimers()
-                        stopTimeoutAlarm()
-                        removeAllOverlays()
-                        accumulatedTotalRupiah = 0L
-                        broadcastState(false, 0L, "", 0L)
-                        stopForeground(STOP_FOREGROUND_REMOVE)
-                        goToHomescreen()
-                        stopSelf()
-                        return true
-                    }
+                    exitEntireAppToHomescreen()
+                    return true
                 }
                 return super.dispatchKeyEvent(event)
             }
@@ -318,13 +322,17 @@ class TimerOverlayService : Service() {
             tvPaymentTitle.alpha = 1.0f
             tvPaymentTitle.text = "Total Biaya Rental PS3 Anda Adalah $totalFormatted"
             tvPayQrisLabel.visibility = View.VISIBLE
-            tvPayQrisLabel.text = "Bayar Pakai QRIS"
+            tvPayQrisLabel.text = "Bayar Pakai CASH atau QRIS"
             layoutQrisPanel.visibility = View.VISIBLE
             btnOperatorReset.visibility = View.VISIBLE
             btnOperatorReset.text = "Kembali Ke Menu Timer"
             panelPrompt.visibility = View.GONE
             panelShutdown.visibility = View.VISIBLE
             panelShutdown.bringToFront()
+            btnOperatorReset.post {
+                btnOperatorReset.requestFocus()
+                btnOperatorReset.requestFocusFromTouch()
+            }
             startFiveMinuteShutdown(tvShutdownBig, tvShutdownSub, btnOperatorReset)
         }
 
@@ -519,6 +527,7 @@ class TimerOverlayService : Service() {
         const val ACTION_START_TIMER = "com.ps3timer.nemo.ACTION_START_TIMER"
         const val ACTION_STOP_TIMER = "com.ps3timer.nemo.ACTION_STOP_TIMER"
         const val ACTION_EXIT_TO_HOMESCREEN = "com.ps3timer.nemo.ACTION_EXIT_TO_HOMESCREEN"
+        const val ACTION_FINISH_APP = "com.ps3timer.nemo.ACTION_FINISH_APP"
         const val ACTION_TIMER_TICK = "com.ps3timer.nemo.ACTION_TIMER_TICK"
 
         const val EXTRA_PACKAGE_TITLE = "extra_package_title"
