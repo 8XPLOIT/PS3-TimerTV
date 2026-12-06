@@ -20,10 +20,12 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.LayoutInflater
 import android.view.View
 import android.view.WindowManager
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -47,7 +49,9 @@ class TimerOverlayService : Service() {
 
     private var currentPackageTitle: String = ""
     private var currentNominalRupiah: Long = 0L
+    private var accumulatedTotalRupiah: Long = 0L
     private var endElapsedRealtime: Long = 0L
+    private var isPromptVisible: Boolean = false
 
     override fun onCreate() {
         super.onCreate()
@@ -62,23 +66,51 @@ class TimerOverlayService : Service() {
                 val title = intent.getStringExtra(EXTRA_PACKAGE_TITLE) ?: "Paket PS3"
                 val durationSeconds = intent.getLongExtra(EXTRA_DURATION_SECONDS, 0L)
                 val nominalRupiah = intent.getLongExtra(EXTRA_NOMINAL_RUPIAH, 0L)
+                val isExtensionSession = intent.getBooleanExtra(EXTRA_IS_EXTENSION_SESSION, false)
                 if (durationSeconds > 0L) {
                     startForegroundCompat("Sesi aktif: $title")
                     stopTimeoutAlarm()
                     dismissTimeoutOverlay()
-                    startCountdownSession(title, durationSeconds, nominalRupiah)
+                    accumulatedTotalRupiah = if (isExtensionSession) {
+                        accumulatedTotalRupiah + nominalRupiah
+                    } else {
+                        nominalRupiah
+                    }
+                    startCountdownSession(title, durationSeconds, accumulatedTotalRupiah)
                 }
             }
             ACTION_STOP_TIMER -> {
                 stopAllTimers()
                 stopTimeoutAlarm()
                 removeAllOverlays()
-                broadcastState(false, 0L, "")
+                accumulatedTotalRupiah = 0L
+                broadcastState(false, 0L, "", 0L)
                 stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
+            }
+            ACTION_EXIT_TO_HOMESCREEN -> {
+                stopAllTimers()
+                stopTimeoutAlarm()
+                removeAllOverlays()
+                accumulatedTotalRupiah = 0L
+                broadcastState(false, 0L, "", 0L)
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                goToHomescreen()
                 stopSelf()
             }
         }
         return START_STICKY
+    }
+
+    private fun goToHomescreen() {
+        try {
+            val homeIntent = Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_HOME)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            startActivity(homeIntent)
+        } catch (_: Exception) {
+        }
     }
 
     private fun startForegroundCompat(contentText: String) {
@@ -130,27 +162,27 @@ class TimerOverlayService : Service() {
     private fun startCountdownSession(
         packageTitle: String,
         durationSeconds: Long,
-        nominalRupiah: Long
+        totalNominalRupiah: Long
     ) {
         stopAllTimers()
         currentPackageTitle = packageTitle
-        currentNominalRupiah = nominalRupiah
+        currentNominalRupiah = totalNominalRupiah
         endElapsedRealtime = SystemClock.elapsedRealtime() + (durationSeconds * 1000L)
 
         showTopRightHud(durationSeconds)
-        broadcastState(true, durationSeconds, packageTitle)
+        broadcastState(true, durationSeconds, packageTitle, currentNominalRupiah)
 
         sessionTimer = object : CountDownTimer(durationSeconds * 1000L, 500L) {
             override fun onTick(millisUntilFinished: Long) {
                 val remainingSec = ((endElapsedRealtime - SystemClock.elapsedRealtime()) / 1000L)
                     .coerceAtLeast(0L)
                 updateTopRightHud(remainingSec)
-                broadcastState(true, remainingSec, currentPackageTitle)
+                broadcastState(true, remainingSec, currentPackageTitle, currentNominalRupiah)
             }
 
             override fun onFinish() {
                 updateTopRightHud(0L)
-                broadcastState(false, 0L, currentPackageTitle)
+                broadcastState(false, 0L, currentPackageTitle, currentNominalRupiah)
                 startTimeoutAlarm()
                 showTimeoutModalOverlay()
             }
@@ -195,7 +227,7 @@ class TimerOverlayService : Service() {
 
         if (remainingSeconds in 1L..300L) {
             root.setBackgroundResource(R.drawable.bg_hud_frame_warning)
-            statusLabel.text = "HABIS"
+            statusLabel.text = "SISA"
             statusLabel.setTextColor(getColor(R.color.text_primary))
         } else {
             root.setBackgroundResource(R.drawable.bg_hud_frame_normal)
@@ -212,9 +244,30 @@ class TimerOverlayService : Service() {
         }
 
         dismissTimeoutOverlay()
+        isPromptVisible = true
 
         val inflater = LayoutInflater.from(this)
-        val view = inflater.inflate(R.layout.layout_timeout_overlay, null)
+        val view = object : FrameLayout(this) {
+            override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+                if (event.action == KeyEvent.ACTION_UP &&
+                    (event.keyCode == KeyEvent.KEYCODE_BACK || event.keyCode == KeyEvent.KEYCODE_ESCAPE)
+                ) {
+                    if (isPromptVisible) {
+                        stopAllTimers()
+                        stopTimeoutAlarm()
+                        removeAllOverlays()
+                        accumulatedTotalRupiah = 0L
+                        broadcastState(false, 0L, "", 0L)
+                        stopForeground(STOP_FOREGROUND_REMOVE)
+                        goToHomescreen()
+                        stopSelf()
+                        return true
+                    }
+                }
+                return super.dispatchKeyEvent(event)
+            }
+        }
+        inflater.inflate(R.layout.layout_timeout_overlay, view, true)
 
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,
@@ -232,11 +285,17 @@ class TimerOverlayService : Service() {
         val btnYes = view.findViewById<Button>(R.id.btnTimeoutYes)
         val btnNo = view.findViewById<Button>(R.id.btnTimeoutNo)
         val tvPaymentTitle = view.findViewById<TextView>(R.id.tvPaymentTitle)
+        val tvPayQrisLabel = view.findViewById<TextView>(R.id.tvPayQrisLabel)
+        val layoutQrisPanel = view.findViewById<FrameLayout>(R.id.layoutQrisPanel)
+        val ivQrisCode = view.findViewById<ImageView>(R.id.ivQrisCode)
         val tvShutdownBig = view.findViewById<TextView>(R.id.tvShutdownTimerBig)
         val tvShutdownSub = view.findViewById<TextView>(R.id.tvShutdownSubtext)
         val btnOperatorReset = view.findViewById<Button>(R.id.btnOperatorResetLock)
 
+        ivQrisCode.setImageResource(R.drawable.qr_payment_qris)
+
         btnYes.setOnClickListener {
+            isPromptVisible = false
             stopTimeoutAlarm()
             dismissTimeoutOverlay()
             stopForeground(STOP_FOREGROUND_REMOVE)
@@ -244,53 +303,23 @@ class TimerOverlayService : Service() {
             stopSelf()
         }
 
-        val layoutPaymentMethodSelector = view.findViewById<LinearLayout>(R.id.layoutPaymentMethodSelector)
-        val btnPayCash = view.findViewById<Button>(R.id.btnPayCash)
-        val btnPayQris = view.findViewById<Button>(R.id.btnPayQris)
-        val layoutQrisPanel = view.findViewById<LinearLayout>(R.id.layoutQrisPanel)
-        val ivQrisCode = view.findViewById<ImageView>(R.id.ivQrisCode)
-        val tvQrisHint = view.findViewById<TextView>(R.id.tvQrisHint)
-        val layoutCashInfo = view.findViewById<LinearLayout>(R.id.layoutCashInfo)
-        val tvCashHint = view.findViewById<TextView>(R.id.tvCashHint)
-
-        ivQrisCode.setImageResource(R.drawable.qr_payment_qris)
-
-        btnPayCash.setOnClickListener {
-            val formattedPrice = RentalPricingCalculator.formatRupiahClean(currentNominalRupiah)
-            layoutQrisPanel.visibility = View.GONE
-            layoutCashInfo.visibility = View.VISIBLE
-            tvCashHint.text = "Metode dipilih: Bayar Cash ($formattedPrice) ke operator."
-            btnPayCash.setBackgroundResource(R.drawable.bg_tv_package_button)
-            btnPayQris.setBackgroundResource(R.drawable.bg_tv_action_secondary)
-        }
-
-        btnPayQris.setOnClickListener {
-            val formattedPrice = RentalPricingCalculator.formatRupiahClean(currentNominalRupiah)
-            layoutCashInfo.visibility = View.GONE
-            layoutQrisPanel.visibility = View.VISIBLE
-            tvQrisHint.text = "Scan QRIS untuk membayar $formattedPrice"
-            btnPayQris.setBackgroundResource(R.drawable.bg_tv_package_button)
-            btnPayCash.setBackgroundResource(R.drawable.bg_tv_action_secondary)
-        }
-
         btnNo.setOnClickListener {
+            isPromptVisible = false
             stopTimeoutAlarm()
-            val formattedPrice = RentalPricingCalculator.formatRupiahClean(currentNominalRupiah)
-            tvPaymentTitle.text = "OK. Silahkan bayar $formattedPrice"
+            val totalFormatted = RentalPricingCalculator.formatTotalCostRupiah(currentNominalRupiah)
+            tvPaymentTitle.text = "Total Biaya Rental PS3 Anda Adalah $totalFormatted"
+            tvPayQrisLabel.text = "Bayar Pakai QRIS"
+            layoutQrisPanel.visibility = View.VISIBLE
+            btnOperatorReset.text = "Kembali Ke Menu Timer"
             panelPrompt.visibility = View.GONE
             panelShutdown.visibility = View.VISIBLE
-            layoutPaymentMethodSelector.visibility = View.VISIBLE
-            layoutQrisPanel.visibility = View.GONE
-            layoutCashInfo.visibility = View.GONE
-            btnPayCash.setBackgroundResource(R.drawable.bg_tv_action_secondary)
-            btnPayQris.setBackgroundResource(R.drawable.bg_tv_package_button)
-            btnPayQris.post { btnPayQris.requestFocus() }
             startFifteenSecondShutdown(tvShutdownBig, tvShutdownSub, btnOperatorReset)
         }
 
         btnOperatorReset.setOnClickListener {
             stopTimeoutAlarm()
             dismissTimeoutOverlay()
+            accumulatedTotalRupiah = 0L
             stopForeground(STOP_FOREGROUND_REMOVE)
             openMainMenuForExtend()
             stopSelf()
@@ -334,10 +363,12 @@ class TimerOverlayService : Service() {
                 Intent.FLAG_ACTIVITY_CLEAR_TOP or
                 Intent.FLAG_ACTIVITY_SINGLE_TOP
             putExtra(MainActivity.EXTRA_FROM_TIMEOUT_EXTEND, true)
+            putExtra(MainActivity.EXTRA_ACCUMULATED_RUPIAH, accumulatedTotalRupiah)
         }
         startActivity(intent)
     }
 
+    // Alarm berbunyi selama 1 menit (60.000 ms) kecuali user mengonfirmasi YA atau TIDAK
     private fun startTimeoutAlarm() {
         stopTimeoutAlarm()
         try {
@@ -353,7 +384,7 @@ class TimerOverlayService : Service() {
         }
 
         playSingleBeep()
-        alarmToneTimer = object : CountDownTimer(120_000L, 1_800L) {
+        alarmToneTimer = object : CountDownTimer(60_000L, 1_800L) {
             override fun onTick(millisUntilFinished: Long) {
                 playSingleBeep()
                 try {
@@ -388,16 +419,23 @@ class TimerOverlayService : Service() {
         }
     }
 
-    private fun broadcastState(isRunning: Boolean, remainingSeconds: Long, packageTitle: String) {
+    private fun broadcastState(
+        isRunning: Boolean,
+        remainingSeconds: Long,
+        packageTitle: String,
+        totalRupiah: Long
+    ) {
         isTimerRunning = isRunning
         lastRemainingSeconds = remainingSeconds
         lastPackageTitle = packageTitle
+        lastTotalRupiah = totalRupiah
 
         val intent = Intent(ACTION_TIMER_TICK).apply {
             setPackage(packageName)
             putExtra(EXTRA_IS_RUNNING, isRunning)
             putExtra(EXTRA_REMAINING_SECONDS, remainingSeconds)
             putExtra(EXTRA_PACKAGE_TITLE, packageTitle)
+            putExtra(EXTRA_NOMINAL_RUPIAH, totalRupiah)
         }
         sendBroadcast(intent)
     }
@@ -420,6 +458,7 @@ class TimerOverlayService : Service() {
     }
 
     private fun dismissTimeoutOverlay() {
+        isPromptVisible = false
         timeoutView?.let {
             try {
                 windowManager.removeView(it)
@@ -464,11 +503,13 @@ class TimerOverlayService : Service() {
     companion object {
         const val ACTION_START_TIMER = "com.ps3timer.nemo.ACTION_START_TIMER"
         const val ACTION_STOP_TIMER = "com.ps3timer.nemo.ACTION_STOP_TIMER"
+        const val ACTION_EXIT_TO_HOMESCREEN = "com.ps3timer.nemo.ACTION_EXIT_TO_HOMESCREEN"
         const val ACTION_TIMER_TICK = "com.ps3timer.nemo.ACTION_TIMER_TICK"
 
         const val EXTRA_PACKAGE_TITLE = "extra_package_title"
         const val EXTRA_DURATION_SECONDS = "extra_duration_seconds"
         const val EXTRA_NOMINAL_RUPIAH = "extra_nominal_rupiah"
+        const val EXTRA_IS_EXTENSION_SESSION = "extra_is_extension_session"
         const val EXTRA_IS_RUNNING = "extra_is_running"
         const val EXTRA_REMAINING_SECONDS = "extra_remaining_seconds"
 
@@ -485,6 +526,10 @@ class TimerOverlayService : Service() {
 
         @Volatile
         var lastPackageTitle: String = ""
+            private set
+
+        @Volatile
+        var lastTotalRupiah: Long = 0L
             private set
     }
 }

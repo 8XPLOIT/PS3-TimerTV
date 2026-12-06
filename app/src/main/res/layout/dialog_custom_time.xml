@@ -141,7 +141,7 @@
             android:id="@+id/tvCalculatedTimeCost"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Biaya: Rp1000,- • Durasi: 10 Menit"
+            android:text="Biaya: Rp 1.000,- • 10 Menit (10 Menit)"
             android:textColor="@color/text_primary"
             android:textSize="21sp"
             android:textStyle="bold" />

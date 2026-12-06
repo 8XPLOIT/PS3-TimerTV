@@ -141,7 +141,7 @@
             android:id="@+id/tvCalculatedDuration"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Waktu Didapat: 2 Jam 0 Menit (120 Menit)"
+            android:text="Waktu Didapat: 2 Jam (120 Menit)"
             android:textColor="@color/text_primary"
             android:textSize="21sp"
             android:textStyle="bold" />
@@ -151,7 +151,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Valid: Nominal memenuhi batas minimal Rp 12.000."
+            android:text="Valid: Nominal Rp 12.000,- siap digunakan."
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
     </LinearLayout>

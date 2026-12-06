@@ -23,6 +23,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
@@ -49,12 +50,19 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnPkgCustomPrice: LinearLayout
     private lateinit var btnPkgCustomTime: LinearLayout
 
+    private var isAwaitingTimeoutExtendChoice: Boolean = false
+    private var accumulatedRupiah: Long = 0L
+
     private val tickReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action != TimerOverlayService.ACTION_TIMER_TICK) return
             val running = intent.getBooleanExtra(TimerOverlayService.EXTRA_IS_RUNNING, false)
             val remaining = intent.getLongExtra(TimerOverlayService.EXTRA_REMAINING_SECONDS, 0L)
             val title = intent.getStringExtra(TimerOverlayService.EXTRA_PACKAGE_TITLE) ?: ""
+            val totalRp = intent.getLongExtra(TimerOverlayService.EXTRA_NOMINAL_RUPIAH, accumulatedRupiah)
+            if (totalRp > 0L) {
+                accumulatedRupiah = totalRp
+            }
             updateActiveSessionBanner(running, remaining, title)
         }
     }
@@ -66,14 +74,53 @@ class MainActivity : AppCompatActivity() {
         bindViews()
         setupPackageClickListeners()
         setupFocusScaleFeedback()
+        setupBackNavigation()
+        handleIncomingIntentExtras(intent)
         requestNotificationPermissionIfNeeded()
 
         btnPkg1Hour.post { btnPkg1Hour.requestFocus() }
     }
 
-    override fun onNewIntent(intent: Intent?) {
-        super.onNewIntent(intent)
+    private fun setupBackNavigation() {
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (isAwaitingTimeoutExtendChoice && !TimerOverlayService.isTimerRunning) {
+                    exitToHomescreenAndFinish()
+                } else if (!TimerOverlayService.isTimerRunning) {
+                    exitToHomescreenAndFinish()
+                } else {
+                    moveTaskToBack(true)
+                }
+            }
+        })
+    }
+
+    private fun exitToHomescreenAndFinish() {
+        isAwaitingTimeoutExtendChoice = false
+        accumulatedRupiah = 0L
+        val stopIntent = Intent(this, TimerOverlayService::class.java).apply {
+            action = TimerOverlayService.ACTION_STOP_TIMER
+        }
+        startService(stopIntent)
+
+        try {
+            val homeIntent = Intent(Intent.ACTION_MAIN).apply {
+                addCategory(Intent.CATEGORY_HOME)
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK
+            }
+            startActivity(homeIntent)
+        } catch (_: Exception) {
+        }
+        finishAffinity()
+    }
+
+    private fun handleIncomingIntentExtras(intent: Intent?) {
         if (intent?.getBooleanExtra(EXTRA_FROM_TIMEOUT_EXTEND, false) == true) {
+            isAwaitingTimeoutExtendChoice = true
+            val carryNominal = intent.getLongExtra(EXTRA_ACCUMULATED_RUPIAH, accumulatedRupiah)
+            if (carryNominal > 0L) {
+                accumulatedRupiah = carryNominal
+            }
             Toast.makeText(
                 this,
                 "Silahkan pilih paket atau tambah waktu bermain.",
@@ -83,9 +130,18 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    override fun onNewIntent(intent: Intent?) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingIntentExtras(intent)
+    }
+
     override fun onResume() {
         super.onResume()
         refreshPermissionIndicators()
+        if (TimerOverlayService.lastTotalRupiah > 0L) {
+            accumulatedRupiah = TimerOverlayService.lastTotalRupiah
+        }
         updateActiveSessionBanner(
             TimerOverlayService.isTimerRunning,
             TimerOverlayService.lastRemainingSeconds,
@@ -139,6 +195,8 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnStopSession.setOnClickListener {
+            accumulatedRupiah = 0L
+            isAwaitingTimeoutExtendChoice = false
             val stopIntent = Intent(this, TimerOverlayService::class.java).apply {
                 action = TimerOverlayService.ACTION_STOP_TIMER
             }
@@ -158,11 +216,20 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        val isExtension = isAwaitingTimeoutExtendChoice
+        accumulatedRupiah = if (isExtension) {
+            accumulatedRupiah + rentalPackage.nominalRupiah
+        } else {
+            rentalPackage.nominalRupiah
+        }
+        isAwaitingTimeoutExtendChoice = false
+
         val serviceIntent = Intent(this, TimerOverlayService::class.java).apply {
             action = TimerOverlayService.ACTION_START_TIMER
             putExtra(TimerOverlayService.EXTRA_PACKAGE_TITLE, rentalPackage.title)
             putExtra(TimerOverlayService.EXTRA_DURATION_SECONDS, rentalPackage.durationSeconds)
             putExtra(TimerOverlayService.EXTRA_NOMINAL_RUPIAH, rentalPackage.nominalRupiah)
+            putExtra(TimerOverlayService.EXTRA_IS_EXTENSION_SESSION, isExtension)
         }
         ContextCompat.startForegroundService(this, serviceIntent)
 
@@ -551,6 +618,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_FROM_TIMEOUT_EXTEND = "extra_from_timeout_extend"
+        const val EXTRA_ACCUMULATED_RUPIAH = "extra_accumulated_rupiah"
         private const val REQ_CODE_DEVICE_ADMIN = 202
     }
 }

@@ -56,7 +56,7 @@ object RentalPricingCalculator {
         val seconds = calculateCustomDurationSeconds(nominalRupiah)
         if (seconds <= 0L) return null
         return RentalPackage(
-            title = "Custom - ${formatRupiah(nominalRupiah)}",
+            title = "Custom - ${formatTotalCostRupiah(nominalRupiah)}",
             nominalRupiah = nominalRupiah,
             durationSeconds = seconds
         )
@@ -77,7 +77,7 @@ object RentalPricingCalculator {
         if (!isValidCustomMinutes(minutes)) return null
         val cost = calculateCustomTimeCostRupiah(minutes)
         return RentalPackage(
-            title = "Custom Waktu ($minutes Menit) - ${formatRupiah(cost)}",
+            title = "Custom Waktu ($minutes Menit) - ${formatTotalCostRupiah(cost)}",
             nominalRupiah = cost,
             durationSeconds = minutes * 60L
         )
@@ -110,6 +110,12 @@ object RentalPricingCalculator {
     fun formatRupiah(amount: Long): String {
         val formatter = NumberFormat.getInstance(Locale("in", "ID"))
         return "Rp ${formatter.format(amount)},-"
+    }
+
+    // Format sesuai contoh: "Rp6.000,-"
+    fun formatTotalCostRupiah(amount: Long): String {
+        val formatter = NumberFormat.getInstance(Locale("in", "ID"))
+        return "Rp${formatter.format(amount)},-"
     }
 
     fun formatRupiahClean(amount: Long): String {

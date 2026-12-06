@@ -84,7 +84,7 @@
 
     <LinearLayout
         android:id="@+id/panelShutdownCountdown"
-        android:layout_width="880dp"
+        android:layout_width="860dp"
         android:layout_height="wrap_content"
         android:layout_gravity="center"
         android:background="@drawable/bg_modal_panel"
@@ -98,143 +98,76 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:gravity="center"
-            android:text="OK. Silahkan bayar Rp6.000"
+            android:text="Total Biaya Rental PS3 Anda Adalah Rp6.000,-"
             android:textColor="@color/text_primary"
-            android:textSize="36sp"
+            android:textSize="30sp"
             android:textStyle="bold" />
 
-        <LinearLayout
-            android:id="@+id/layoutPaymentMethodSelector"
+        <TextView
+            android:id="@+id/tvPayQrisLabel"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
+            android:layout_marginTop="14dp"
             android:gravity="center"
-            android:orientation="horizontal">
+            android:text="Bayar Pakai QRIS"
+            android:textColor="@color/accent_amber"
+            android:textSize="20sp"
+            android:textStyle="bold" />
 
-            <Button
-                android:id="@+id/btnPayCash"
-                android:layout_width="220dp"
-                android:layout_height="62dp"
-                android:layout_marginEnd="16dp"
-                android:background="@drawable/bg_tv_action_secondary"
-                android:focusable="true"
-                android:nextFocusRight="@+id/btnPayQris"
-                android:stateListAnimator="@null"
-                android:text="Bayar Cash"
-                android:textAllCaps="false"
-                android:textColor="@color/text_primary"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
-            <Button
-                android:id="@+id/btnPayQris"
-                android:layout_width="220dp"
-                android:layout_height="62dp"
-                android:background="@drawable/bg_tv_package_button"
-                android:focusable="true"
-                android:nextFocusLeft="@+id/btnPayCash"
-                android:stateListAnimator="@null"
-                android:text="Bayar QRIS"
-                android:textAllCaps="false"
-                android:textColor="@color/text_primary"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <LinearLayout
+        <FrameLayout
             android:id="@+id/layoutQrisPanel"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="18dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:visibility="gone">
+            android:layout_width="176dp"
+            android:layout_height="176dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_qris_card"
+            android:padding="10dp">
 
-            <FrameLayout
-                android:layout_width="184dp"
-                android:layout_height="184dp"
-                android:background="@drawable/bg_qris_card"
-                android:padding="10dp">
-
-                <ImageView
-                    android:id="@+id/ivQrisCode"
-                    android:layout_width="match_parent"
-                    android:layout_height="match_parent"
-                    android:contentDescription="Kode QRIS Pembayaran"
-                    android:scaleType="fitCenter"
-                    android:src="@drawable/qr_payment_qris" />
-            </FrameLayout>
-
-            <TextView
-                android:id="@+id/tvQrisHint"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:gravity="center"
-                android:text="Scan QRIS untuk membayar"
-                android:textColor="@color/accent_amber"
-                android:textSize="16sp"
-                android:textStyle="bold" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/layoutCashInfo"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:visibility="gone">
-
-            <TextView
-                android:id="@+id/tvCashHint"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text="Metode dipilih: Bayar Cash ke operator."
-                android:textColor="@color/accent_amber"
-                android:textSize="17sp"
-                android:textStyle="bold" />
-        </LinearLayout>
+            <ImageView
+                android:id="@+id/ivQrisCode"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:contentDescription="Bayar Pakai QRIS"
+                android:scaleType="fitCenter"
+                android:src="@drawable/qr_payment_qris" />
+        </FrameLayout>
 
         <TextView
             android:id="@+id/tvShutdownTimerBig"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="14dp"
             android:fontFeatureSettings="tnum"
             android:text="15"
             android:textColor="@color/accent_crimson"
-            android:textSize="68sp"
+            android:textSize="54sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/tvShutdownSubtext"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
+            android:layout_marginTop="2dp"
             android:gravity="center"
             android:text="TV akan shutdown otomatis dalam 15 detik..."
             android:textColor="@color/text_secondary"
-            android:textSize="18sp"
+            android:textSize="17sp"
             android:textStyle="bold" />
 
         <Button
             android:id="@+id/btnOperatorResetLock"
             android:layout_width="wrap_content"
-            android:layout_height="54dp"
-            android:layout_marginTop="20dp"
+            android:layout_height="56dp"
+            android:layout_marginTop="18dp"
             android:background="@drawable/bg_tv_action_secondary"
             android:focusable="true"
-            android:paddingStart="24dp"
-            android:paddingEnd="24dp"
+            android:paddingStart="28dp"
+            android:paddingEnd="28dp"
             android:stateListAnimator="@null"
-            android:text="Reset Operator (Kembali ke Menu)"
+            android:text="Kembali Ke Menu Timer"
             android:textAllCaps="false"
             android:textColor="@color/text_primary"
-            android:textSize="16sp"
-            android:textStyle="bold"
-            android:visibility="gone" />
+            android:textSize="18sp"
+            android:textStyle="bold" />
     </LinearLayout>
 
 </FrameLayout>
