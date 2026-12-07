@@ -46,7 +46,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnPkg1Hour: LinearLayout
     private lateinit var btnPkg2Hour: LinearLayout
     private lateinit var btnPkg3Hour: LinearLayout
-    private lateinit var btnPkg4Hour: LinearLayout
     private lateinit var btnPkgCustomPrice: LinearLayout
     private lateinit var btnPkgCustomTime: LinearLayout
     private lateinit var btnPkgUpToYou: LinearLayout
@@ -196,7 +195,6 @@ class MainActivity : AppCompatActivity() {
         btnPkg1Hour = findViewById(R.id.btnPkg1Hour)
         btnPkg2Hour = findViewById(R.id.btnPkg2Hour)
         btnPkg3Hour = findViewById(R.id.btnPkg3Hour)
-        btnPkg4Hour = findViewById(R.id.btnPkg4Hour)
         btnPkgCustomPrice = findViewById(R.id.btnPkgCustomPrice)
         btnPkgCustomTime = findViewById(R.id.btnPkgCustomTime)
         btnPkgUpToYou = findViewById(R.id.btnPkgUpToYou)
@@ -206,7 +204,6 @@ class MainActivity : AppCompatActivity() {
         btnPkg1Hour.setOnClickListener { startRentalSession(RentalPricingCalculator.PRESET_1_HOUR) }
         btnPkg2Hour.setOnClickListener { startRentalSession(RentalPricingCalculator.PRESET_2_HOUR) }
         btnPkg3Hour.setOnClickListener { startRentalSession(RentalPricingCalculator.PRESET_3_HOUR) }
-        btnPkg4Hour.setOnClickListener { startRentalSession(RentalPricingCalculator.PRESET_4_HOUR) }
         btnPkgCustomPrice.setOnClickListener { showCustomNominalDialog() }
         btnPkgCustomTime.setOnClickListener { showCustomTimeDialog() }
         btnPkgUpToYou.setOnClickListener { startPayAsYouGoSession() }

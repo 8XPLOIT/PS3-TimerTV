@@ -13,9 +13,6 @@
     <string name="pkg_3_hour">3 Jam - Rp15.000,-</string>
     <string name="pkg_3_hour_sub">180 Menit • Tarif Hemat Anjay!</string>
 
-    <string name="pkg_4_hour">4 Jam - Rp24.000,-</string>
-    <string name="pkg_4_hour_sub">240 Menit • Tarif Standar</string>
-
     <string name="pkg_custom_price">Input Harga</string>
     <string name="pkg_custom_price_sub">Nominal Bebas • Minimal Rp 6.000 (Rp100/Menit)</string>
 
@@ -24,6 +21,7 @@
 
     <string name="pkg_up_to_you">Up To You</string>
     <string name="pkg_up_to_you_sub">Main Bebas Tanpa Batas • Rp100,- Setiap 1 Menit</string>
+    <string name="pkg_up_to_you_min_note">Minimal Total Rp6.000,- Kurang dari itu tetap dihitung Rp6.000,-</string>
 
     <string name="hud_header">SISA WAKTU</string>
     <string name="hud_warning_header">HAMPIR HABIS</string>

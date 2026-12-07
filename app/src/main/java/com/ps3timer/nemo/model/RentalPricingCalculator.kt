@@ -13,6 +13,7 @@ data class RentalPackage(
 object RentalPricingCalculator {
 
     const val MIN_CUSTOM_NOMINAL = 6_000L
+    const val MIN_PAYG_TOTAL_RUPIAH = 6_000L
     const val COST_PER_MINUTE_RUPIAH = 100L
     const val MIN_CUSTOM_TIME_MINUTES = 10L
     const val TIME_STEP_MINUTES = 10L
@@ -38,12 +39,6 @@ object RentalPricingCalculator {
         durationSeconds = 3 * SECONDS_PER_HOUR
     )
 
-    val PRESET_4_HOUR = RentalPackage(
-        title = "4 Jam - Rp24.000,-",
-        nominalRupiah = 24_000L,
-        durationSeconds = 4 * SECONDS_PER_HOUR
-    )
-
     val UP_TO_YOU_PACKAGE = RentalPackage(
         title = "Up To You",
         nominalRupiah = 0L,
@@ -55,17 +50,21 @@ object RentalPricingCalculator {
         return nominalRupiah >= MIN_CUSTOM_NOMINAL
     }
 
-    // Rumus: 1 menit = Rp100,- -> jumlah menit = nominalRupiah / 100, durasi detik = menit * 60
     fun calculateCustomDurationSeconds(nominalRupiah: Long): Long {
         if (!isValidCustomNominal(nominalRupiah)) return 0L
         val minutes = nominalRupiah / COST_PER_MINUTE_RUPIAH
         return minutes * 60L
     }
 
-    fun calculatePayAsYouGoCost(elapsedSeconds: Long): Long {
+    fun calculatePayAsYouGoRawCost(elapsedSeconds: Long): Long {
         val safeSec = elapsedSeconds.coerceAtLeast(0L)
         val minutesElapsed = safeSec / 60L
         return minutesElapsed * COST_PER_MINUTE_RUPIAH
+    }
+
+    fun calculatePayAsYouGoCost(elapsedSeconds: Long): Long {
+        val raw = calculatePayAsYouGoRawCost(elapsedSeconds)
+        return raw.coerceAtLeast(MIN_PAYG_TOTAL_RUPIAH)
     }
 
     fun buildCustomPackage(nominalRupiah: Long): RentalPackage? {
@@ -82,7 +81,6 @@ object RentalPricingCalculator {
         return minutes >= MIN_CUSTOM_TIME_MINUTES
     }
 
-    // Minimal 10 menit = Rp1000,-; setiap blok 10 menit berikutnya +Rp1000,-
     fun calculateCustomTimeCostRupiah(minutes: Long): Long {
         if (!isValidCustomMinutes(minutes)) return 0L
         val blocks = (minutes + TIME_STEP_MINUTES - 1L) / TIME_STEP_MINUTES

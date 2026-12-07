@@ -221,8 +221,8 @@ class TimerOverlayService : Service() {
                 if (!isCurrentSessionPayg) return
                 val elapsedSec = ((SystemClock.elapsedRealtime() - paygStartElapsedRealtime) / 1000L)
                     .coerceAtLeast(0L)
-                val stepCost = RentalPricingCalculator.calculatePayAsYouGoCost(elapsedSec)
-                val totalCost = baseCarry + stepCost
+                val stepCost = RentalPricingCalculator.calculatePayAsYouGoRawCost(elapsedSec)
+                val totalCost = (baseCarry + stepCost).coerceAtLeast(RentalPricingCalculator.MIN_PAYG_TOTAL_RUPIAH)
                 currentPaygCostRupiah = totalCost
                 currentNominalRupiah = totalCost
                 updateTopRightPaygHud(totalCost)
@@ -304,7 +304,7 @@ class TimerOverlayService : Service() {
         val clockText = view.findViewById<TextView>(R.id.tvHudCountdown)
 
         root.setBackgroundResource(R.drawable.bg_hud_frame_normal)
-        statusLabel.text = "UTY"
+        statusLabel.text = "Total"
         statusLabel.setTextColor(getColor(R.color.accent_amber))
         clockText.text = RentalPricingCalculator.formatTotalCostRupiah(costRupiah)
     }
