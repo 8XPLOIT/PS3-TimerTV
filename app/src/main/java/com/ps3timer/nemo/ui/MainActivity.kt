@@ -1,7 +1,6 @@
 package com.ps3timer.nemo.ui
 
 import android.Manifest
-import android.app.AlertDialog
 import android.app.admin.DevicePolicyManager
 import android.content.BroadcastReceiver
 import android.content.ComponentName
@@ -349,6 +348,125 @@ class MainActivity : AppCompatActivity() {
     private fun hideKeyboard(view: View) {
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
         imm?.hideSoftInputFromWindow(view.windowToken, 0)
+    }
+
+    private fun showCustomHoursDialog() {
+        if (shouldTriggerBillingOnMenuClickWhileRunning()) {
+            triggerBillingPopupForRunningSession()
+            return
+        }
+
+        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_custom_time, null)
+        val dialog = AlertDialog.Builder(this, R.style.Theme_PS3Timer_Dialog)
+            .setView(dialogView)
+            .create()
+
+        val etHours = dialogView.findViewById<EditText>(R.id.etCustomMinutes)
+        val tvPreviewDuration = dialogView.findViewById<TextView>(R.id.tvPreviewDuration)
+        val tvPreviewCost = dialogView.findViewById<TextView>(R.id.tvPreviewCost)
+        val btnMinus1 = dialogView.findViewById<Button>(R.id.btnMinus10)
+        val btnPlus1 = dialogView.findViewById<Button>(R.id.btnPlus10)
+        val btnPlus3 = dialogView.findViewById<Button>(R.id.btnPlus30)
+        val btnMinHours = dialogView.findViewById<Button>(R.id.btnMin10)
+        val btnOk = dialogView.findViewById<Button>(R.id.btnOk)
+        val btnCancel = dialogView.findViewById<Button>(R.id.btnCancel)
+        val btnStart = dialogView.findViewById<Button>(R.id.btnStartCustomTime)
+
+        etHours.hint = "Jam (min 1)"
+        btnMinus1.text = "- 1 Jam"
+        btnPlus1.text = "+ 1 Jam"
+        btnPlus3.text = "+ 3 Jam"
+        btnMinHours.text = "1 Jam"
+
+        var selectedHours = 1L
+        var isConfirmed = false
+        etHours.setText("1")
+
+        fun refreshPreview(rawHours: Long?): Boolean {
+            val valid = rawHours != null && RentalPricingCalculator.isValidCustomHours(rawHours)
+            if (!valid) {
+                tvPreviewDuration.text = "Durasi: 0 Jam"
+                tvPreviewCost.text = "Total Biaya: Rp0,- (Minimal 1 Jam = Rp6.000,-)"
+                btnStart.isEnabled = false
+                btnStart.alpha = 0.5f
+                return false
+            }
+            val h = rawHours!!
+            val cost = RentalPricingCalculator.calculateCustomHoursCostRupiah(h)
+            val secs = RentalPricingCalculator.calculateCustomHoursDurationSeconds(h)
+            tvPreviewDuration.text = "Durasi: ${RentalPricingCalculator.formatDurationReadable(secs)}"
+            tvPreviewCost.text = "Total Biaya: ${RentalPricingCalculator.formatTotalCostRupiah(cost)}"
+            btnStart.isEnabled = true
+            btnStart.alpha = 1.0f
+            return true
+        }
+
+        fun syncEditTextToHours(h: Long) {
+            selectedHours = h.coerceAtLeast(RentalPricingCalculator.MIN_CUSTOM_HOURS)
+            isConfirmed = false
+            etHours.setText(selectedHours.toString())
+            etHours.setSelection(etHours.text?.length ?: 0)
+            refreshPreview(selectedHours)
+        }
+
+        refreshPreview(selectedHours)
+
+        etHours.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                isConfirmed = false
+                val parsed = s?.toString()?.trim()?.toLongOrNull()
+                if (parsed != null && parsed >= RentalPricingCalculator.MIN_CUSTOM_HOURS) {
+                    selectedHours = parsed
+                }
+                refreshPreview(parsed)
+            }
+        })
+
+        btnMinus1.setOnClickListener {
+            val current = etHours.text?.toString()?.trim()?.toLongOrNull() ?: selectedHours
+            syncEditTextToHours((current - 1L).coerceAtLeast(RentalPricingCalculator.MIN_CUSTOM_HOURS))
+        }
+        btnPlus1.setOnClickListener {
+            val current = etHours.text?.toString()?.trim()?.toLongOrNull() ?: selectedHours
+            syncEditTextToHours(current + 1L)
+        }
+        btnPlus3.setOnClickListener {
+            val current = etHours.text?.toString()?.trim()?.toLongOrNull() ?: selectedHours
+            syncEditTextToHours(current + 3L)
+        }
+        btnMinHours.setOnClickListener {
+            syncEditTextToHours(RentalPricingCalculator.MIN_CUSTOM_HOURS)
+        }
+
+        btnOk.setOnClickListener {
+            val parsed = etHours.text?.toString()?.trim()?.toLongOrNull()
+            if (!refreshPreview(parsed)) {
+                Toast.makeText(this, "Minimal 1 Jam (Rp6.000,-)", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            selectedHours = parsed!!
+            isConfirmed = true
+            btnStart.requestFocus()
+        }
+
+        btnCancel.setOnClickListener { dialog.dismiss() }
+
+        btnStart.setOnClickListener {
+            val parsed = etHours.text?.toString()?.trim()?.toLongOrNull()
+            val targetHours = if (isConfirmed) selectedHours else (parsed ?: selectedHours)
+            val pkg = RentalPricingCalculator.buildCustomHoursPackage(targetHours)
+            if (pkg == null) {
+                Toast.makeText(this, "Minimal 1 Jam (Rp6.000,-)", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            dialog.dismiss()
+            startRentalSession(pkg)
+        }
+
+        dialog.show()
+        btnStart.requestFocus()
     }
 
     private fun updateActiveSessionBanner(

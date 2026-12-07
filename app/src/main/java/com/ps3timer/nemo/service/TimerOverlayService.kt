@@ -770,6 +770,7 @@ class TimerOverlayService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
+        @Volatile var lastKnownBillingRupiah: Long = 0L
         const val ACTION_START_TIMER = "com.ps3timer.nemo.ACTION_START_TIMER"
         const val ACTION_STOP_TIMER = "com.ps3timer.nemo.ACTION_STOP_TIMER"
         const val ACTION_FINISH_PAYG_BILLING = "com.ps3timer.nemo.ACTION_FINISH_PAYG_BILLING"
