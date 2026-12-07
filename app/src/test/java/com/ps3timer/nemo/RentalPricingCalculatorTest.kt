@@ -36,11 +36,13 @@ class RentalPricingCalculatorTest {
     }
 
     @Test
-    fun calculatesPayAsYouGoEveryMinute100RupiahWithMinimum6000() {
-        assertEquals(0L, RentalPricingCalculator.calculatePayAsYouGoRawCost(59L))
-        assertEquals(100L, RentalPricingCalculator.calculatePayAsYouGoRawCost(60L))
-        assertEquals(6_000L, RentalPricingCalculator.calculatePayAsYouGoCost(60L))
-        assertEquals(6_000L, RentalPricingCalculator.calculatePayAsYouGoCost(3_600L))
-        assertEquals(6_500L, RentalPricingCalculator.calculatePayAsYouGoCost(3_900L))
+    fun calculatesPayAsYouGoRunningCostPerMinuteAndFinalMinimum6000() {
+        assertEquals(0L, RentalPricingCalculator.calculatePayAsYouGoRunningCost(59L))
+        assertEquals(100L, RentalPricingCalculator.calculatePayAsYouGoRunningCost(60L))
+        assertEquals(200L, RentalPricingCalculator.calculatePayAsYouGoRunningCost(125L))
+
+        assertEquals(6_000L, RentalPricingCalculator.calculatePayAsYouGoFinalCost(60L))
+        assertEquals(6_000L, RentalPricingCalculator.calculatePayAsYouGoFinalCost(3_600L))
+        assertEquals(6_500L, RentalPricingCalculator.calculatePayAsYouGoFinalCost(3_900L))
     }
 }

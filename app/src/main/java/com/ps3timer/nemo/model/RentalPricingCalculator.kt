@@ -56,15 +56,17 @@ object RentalPricingCalculator {
         return minutes * 60L
     }
 
-    fun calculatePayAsYouGoRawCost(elapsedSeconds: Long): Long {
+    // Argo berjalan per menit: 0..59s = Rp0,-, 60..119s = Rp100,-, 120..179s = Rp200,-, dst.
+    fun calculatePayAsYouGoRunningCost(elapsedSeconds: Long): Long {
         val safeSec = elapsedSeconds.coerceAtLeast(0L)
         val minutesElapsed = safeSec / 60L
         return minutesElapsed * COST_PER_MINUTE_RUPIAH
     }
 
-    fun calculatePayAsYouGoCost(elapsedSeconds: Long): Long {
-        val raw = calculatePayAsYouGoRawCost(elapsedSeconds)
-        return raw.coerceAtLeast(MIN_PAYG_TOTAL_RUPIAH)
+    // Tagihan akhir Up To You: minimal Rp6.000,-; jika sudah lebih dari Rp6.000,- pakai nilai aktualnya
+    fun calculatePayAsYouGoFinalCost(elapsedSeconds: Long): Long {
+        val running = calculatePayAsYouGoRunningCost(elapsedSeconds)
+        return running.coerceAtLeast(MIN_PAYG_TOTAL_RUPIAH)
     }
 
     fun buildCustomPackage(nominalRupiah: Long): RentalPackage? {

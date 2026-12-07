@@ -96,19 +96,27 @@ class TimerOverlayService : Service() {
                 }
             }
             ACTION_FINISH_PAYG_BILLING -> {
-                val finalCost = if (currentPaygCostRupiah > 0L) {
-                    currentPaygCostRupiah
-                } else if (isCurrentSessionPayg) {
+                val computedCost = if (isCurrentSessionPayg) {
                     val elapsedSec = ((SystemClock.elapsedRealtime() - paygStartElapsedRealtime) / 1000L)
                         .coerceAtLeast(0L)
-                    RentalPricingCalculator.calculatePayAsYouGoCost(elapsedSec)
+                    val stepCost = RentalPricingCalculator.calculatePayAsYouGoRunningCost(elapsedSec)
+                    val baseCarry = if (accumulatedTotalRupiah > 0L && accumulatedTotalRupiah != currentPaygCostRupiah) {
+                        accumulatedTotalRupiah
+                    } else {
+                        0L
+                    }
+                    baseCarry + stepCost
+                } else if (currentPaygCostRupiah > 0L) {
+                    currentPaygCostRupiah
                 } else {
                     currentNominalRupiah
                 }
+                val finalCost = computedCost.coerceAtLeast(RentalPricingCalculator.MIN_PAYG_TOTAL_RUPIAH)
                 stopAllTimers()
                 stopTimeoutAlarm()
                 removeHudOverlay()
                 isCurrentSessionPayg = false
+                currentPaygCostRupiah = 0L
                 currentNominalRupiah = finalCost
                 accumulatedTotalRupiah = finalCost
                 broadcastState(false, 0L, "", finalCost, false)
@@ -221,12 +229,12 @@ class TimerOverlayService : Service() {
                 if (!isCurrentSessionPayg) return
                 val elapsedSec = ((SystemClock.elapsedRealtime() - paygStartElapsedRealtime) / 1000L)
                     .coerceAtLeast(0L)
-                val stepCost = RentalPricingCalculator.calculatePayAsYouGoRawCost(elapsedSec)
-                val totalCost = (baseCarry + stepCost).coerceAtLeast(RentalPricingCalculator.MIN_PAYG_TOTAL_RUPIAH)
-                currentPaygCostRupiah = totalCost
-                currentNominalRupiah = totalCost
-                updateTopRightPaygHud(totalCost)
-                broadcastState(true, elapsedSec, packageTitle, totalCost, true)
+                val stepCost = RentalPricingCalculator.calculatePayAsYouGoRunningCost(elapsedSec)
+                val runningCost = baseCarry + stepCost
+                currentPaygCostRupiah = runningCost
+                currentNominalRupiah = runningCost.coerceAtLeast(RentalPricingCalculator.MIN_PAYG_TOTAL_RUPIAH)
+                updateTopRightPaygHud(runningCost)
+                broadcastState(true, elapsedSec, packageTitle, runningCost, true)
                 paygHandler.postDelayed(this, 500L)
             }
         }

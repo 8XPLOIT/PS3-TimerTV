@@ -6,6 +6,11 @@
 
 ## Ringkasan Pembaruan Terbaru
 
+* **Argo Berjalan Up To You Mulai dari Menit Pertama (`Rp100,-`):** Saat sesi **Up To You** berjalan, HUD pojok kanan atas dan banner menampilkan biaya berjalan mulai `Rp0,-` lalu naik `Rp100,-` saat masuk menit pertama (`Rp200,-` menit kedua, dst.), sedangkan batas minimal `Rp6.000,-` diterapkan saat sesi diakhiri pada tagihan akhir.
+
+* **Proporsi Tombol Layar Utama Google TV Disempurnakan:** Tinggi setiap baris menu disesuaikan secara proporsional tanpa tinggi paksa berlebih sehingga seluruh teks pada baris 1 (**1 Jam**, **2 Jam**, **3 Jam**), baris 2 (**Input Harga**, **Tambah Waktu**), dan baris 3 (**Up To You** beserta catatan minimal `Rp6.000,-` dan `Waktu Adalah Uang`) tampil penuh dan rapi di layar TV.
+* **Label Overlay HUD Mode Up To You (`Total`):** Indikator mengambang di pojok kanan atas menampilkan label **`Total`** diikuti nominal biaya berjalan secara *real-time*.
+
 * **Susunan Menu Utama Sesuai Tata Letak Terbaru:**
   * **Baris 1 (3 Kolom):** `1 Jam - Rp6000,-`, `2 Jam - Rp12.000,-`, dan `3 Jam - Rp15.000,-`.
   * **Baris 2 (2 Kolom):** `Input Harga` dan `Tambah Waktu`.
