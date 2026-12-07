@@ -95,37 +95,6 @@ class TimerOverlayService : Service() {
                     startCountdownSession(title, durationSeconds, accumulatedTotalRupiah)
                 }
             }
-            ACTION_SHOW_SWITCH_BILLING -> {
-                val switchCost = if (isCurrentSessionPayg) {
-                    val elapsedSec = ((SystemClock.elapsedRealtime() - paygStartElapsedRealtime) / 1000L)
-                        .coerceAtLeast(1L)
-                    val stepCost = RentalPricingCalculator.calculatePayAsYouGoRunningCost(elapsedSec)
-                    val baseCarry = if (accumulatedTotalRupiah > 0L && accumulatedTotalRupiah != currentPaygCostRupiah) {
-                        accumulatedTotalRupiah
-                    } else {
-                        0L
-                    }
-                    (baseCarry + stepCost).coerceAtLeast(RentalPricingCalculator.MIN_PAYG_TOTAL_RUPIAH)
-                } else {
-                    when {
-                        currentNominalRupiah > 0L -> currentNominalRupiah
-                        accumulatedTotalRupiah > 0L -> accumulatedTotalRupiah
-                        lastKnownBillingRupiah > 0L -> lastKnownBillingRupiah
-                        lastTotalRupiah > 0L -> lastTotalRupiah
-                        else -> RentalPricingCalculator.PRESET_1_HOUR.nominalRupiah
-                    }
-                }
-                lastKnownBillingRupiah = switchCost
-                stopAllTimers()
-                stopTimeoutAlarm()
-                removeHudOverlay()
-                isCurrentSessionPayg = false
-                currentPaygCostRupiah = 0L
-                currentNominalRupiah = switchCost
-                accumulatedTotalRupiah = switchCost
-                broadcastState(false, 0L, "", switchCost, false)
-                showBillingPopupOverlay(switchCost)
-            }
             ACTION_FINISH_PAYG_BILLING -> {
                 val computedCost = if (isCurrentSessionPayg) {
                     val elapsedSec = ((SystemClock.elapsedRealtime() - paygStartElapsedRealtime) / 1000L)
@@ -702,7 +671,6 @@ class TimerOverlayService : Service() {
         const val ACTION_STOP_TIMER = "com.ps3timer.nemo.ACTION_STOP_TIMER"
         const val ACTION_FINISH_PAYG_BILLING = "com.ps3timer.nemo.ACTION_FINISH_PAYG_BILLING"
         const val ACTION_FINISH_SESSION_BILLING = "com.ps3timer.nemo.ACTION_FINISH_SESSION_BILLING"
-        const val ACTION_SHOW_SWITCH_BILLING = "com.ps3timer.nemo.ACTION_SHOW_SWITCH_BILLING"
         const val ACTION_EXIT_TO_HOMESCREEN = "com.ps3timer.nemo.ACTION_EXIT_TO_HOMESCREEN"
         const val ACTION_FINISH_APP = "com.ps3timer.nemo.ACTION_FINISH_APP"
         const val ACTION_TIMER_TICK = "com.ps3timer.nemo.ACTION_TIMER_TICK"
