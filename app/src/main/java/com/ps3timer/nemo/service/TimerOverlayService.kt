@@ -122,6 +122,37 @@ class TimerOverlayService : Service() {
                 broadcastState(false, 0L, "", finalCost, false)
                 showBillingPopupOverlay(finalCost)
             }
+            ACTION_FINISH_SESSION_BILLING -> {
+                val billableCost = if (isCurrentSessionPayg) {
+                    val elapsedSec = ((SystemClock.elapsedRealtime() - paygStartElapsedRealtime) / 1000L)
+                        .coerceAtLeast(1L)
+                    val stepCost = RentalPricingCalculator.calculatePayAsYouGoRunningCost(elapsedSec)
+                    val baseCarry = if (accumulatedTotalRupiah > 0L && accumulatedTotalRupiah != currentPaygCostRupiah) {
+                        accumulatedTotalRupiah
+                    } else {
+                        0L
+                    }
+                    (baseCarry + stepCost).coerceAtLeast(RentalPricingCalculator.MIN_PAYG_TOTAL_RUPIAH)
+                } else {
+                    val baseAmount = if (currentNominalRupiah > 0L) {
+                        currentNominalRupiah
+                    } else if (accumulatedTotalRupiah > 0L) {
+                        accumulatedTotalRupiah
+                    } else {
+                        RentalPricingCalculator.PRESET_1_HOUR.nominalRupiah
+                    }
+                    baseAmount.coerceAtLeast(RentalPricingCalculator.MIN_PAYG_TOTAL_RUPIAH)
+                }
+                stopAllTimers()
+                stopTimeoutAlarm()
+                removeHudOverlay()
+                isCurrentSessionPayg = false
+                currentPaygCostRupiah = 0L
+                currentNominalRupiah = billableCost
+                accumulatedTotalRupiah = billableCost
+                broadcastState(false, 0L, "", billableCost, false)
+                showBillingPopupOverlay(billableCost)
+            }
             ACTION_STOP_TIMER -> {
                 stopAllTimers()
                 stopTimeoutAlarm()
@@ -711,6 +742,7 @@ class TimerOverlayService : Service() {
         const val ACTION_START_TIMER = "com.ps3timer.nemo.ACTION_START_TIMER"
         const val ACTION_STOP_TIMER = "com.ps3timer.nemo.ACTION_STOP_TIMER"
         const val ACTION_FINISH_PAYG_BILLING = "com.ps3timer.nemo.ACTION_FINISH_PAYG_BILLING"
+        const val ACTION_FINISH_SESSION_BILLING = "com.ps3timer.nemo.ACTION_FINISH_SESSION_BILLING"
         const val ACTION_EXIT_TO_HOMESCREEN = "com.ps3timer.nemo.ACTION_EXIT_TO_HOMESCREEN"
         const val ACTION_FINISH_APP = "com.ps3timer.nemo.ACTION_FINISH_APP"
         const val ACTION_TIMER_TICK = "com.ps3timer.nemo.ACTION_TIMER_TICK"

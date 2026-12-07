@@ -216,17 +216,26 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnStopSession.setOnClickListener {
-            if (isPayAsYouGoActive || TimerOverlayService.lastIsPayAsYouGo) {
-                isAwaitingTimeoutExtendChoice = false
-                isPayAsYouGoActive = false
+            val hasActiveSession = TimerOverlayService.isTimerRunning ||
+                isPayAsYouGoActive ||
+                TimerOverlayService.lastIsPayAsYouGo ||
+                accumulatedRupiah > 0L ||
+                TimerOverlayService.lastTotalRupiah > 0L
+            isAwaitingTimeoutExtendChoice = false
+            isPayAsYouGoActive = false
+            if (hasActiveSession) {
+                val finishAction = if (TimerOverlayService.lastIsPayAsYouGo) {
+                    TimerOverlayService.ACTION_FINISH_PAYG_BILLING
+                } else {
+                    TimerOverlayService.ACTION_FINISH_SESSION_BILLING
+                }
                 val finishIntent = Intent(this, TimerOverlayService::class.java).apply {
-                    action = TimerOverlayService.ACTION_FINISH_PAYG_BILLING
+                    action = finishAction
                 }
                 startService(finishIntent)
                 updateActiveSessionBanner(false, 0L, "", false, 0L)
             } else {
                 accumulatedRupiah = 0L
-                isAwaitingTimeoutExtendChoice = false
                 val stopIntent = Intent(this, TimerOverlayService::class.java).apply {
                     action = TimerOverlayService.ACTION_STOP_TIMER
                 }

@@ -6,6 +6,8 @@
 
 ## Ringkasan Pembaruan Terbaru
 
+* **Perlindungan Anti-Kecurangan Saat Mengakhiri Sesi (`Berhenti Bermain`):** Setiap kali sesi sudah berjalan (meski baru beberapa detik, baik pada mode **Up To You** maupun paket berdurasi) lalu **Berhenti Bermain** ditekan, aplikasi otomatis menghitung tagihan dan memunculkan popup **`Total Pembayaran Rental PS3 Anda Rp...,-`**, **`Bayar Pakai CASH atau QRIS`**, kode QRIS, dan *countdown* **5 menit (`05:00`)**.
+
 * **Argo Berjalan Up To You Mulai dari Menit Pertama (`Rp100,-`):** Saat sesi **Up To You** berjalan, HUD pojok kanan atas dan banner menampilkan biaya berjalan mulai `Rp0,-` lalu naik `Rp100,-` saat masuk menit pertama (`Rp200,-` menit kedua, dst.), sedangkan batas minimal `Rp6.000,-` diterapkan saat sesi diakhiri pada tagihan akhir.
 
 * **Proporsi Tombol Layar Utama Google TV Disempurnakan:** Tinggi setiap baris menu disesuaikan secara proporsional tanpa tinggi paksa berlebih sehingga seluruh teks pada baris 1 (**1 Jam**, **2 Jam**, **3 Jam**), baris 2 (**Input Harga**, **Tambah Waktu**), dan baris 3 (**Up To You** beserta catatan minimal `Rp6.000,-` dan `Waktu Adalah Uang`) tampil penuh dan rapi di layar TV.
