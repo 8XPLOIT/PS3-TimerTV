@@ -329,9 +329,21 @@ class TimerOverlayService : Service() {
 
             override fun onFinish() {
                 updateTopRightHud(0L)
-                broadcastState(false, 0L, currentPackageTitle, currentNominalRupiah, false)
+                removeHudOverlay()
+                val amountToPay = when {
+                    currentNominalRupiah > 0L -> currentNominalRupiah
+                    accumulatedTotalRupiah > 0L -> accumulatedTotalRupiah
+                    lastKnownBillingRupiah > 0L -> lastKnownBillingRupiah
+                    else -> RentalPricingCalculator.PRESET_1_HOUR.nominalRupiah
+                }
+                lastKnownBillingRupiah = amountToPay
+                isCurrentSessionPayg = false
+                currentPaygCostRupiah = 0L
+                currentNominalRupiah = amountToPay
+                accumulatedTotalRupiah = amountToPay
+                broadcastState(false, 0L, currentPackageTitle, amountToPay, false)
                 startTimeoutAlarm()
-                showTimeoutModalOverlay()
+                showBillingPopupOverlay(amountToPay)
             }
         }.start()
     }
@@ -472,6 +484,7 @@ class TimerOverlayService : Service() {
             accumulatedTotalRupiah = 0L
             currentNominalRupiah = 0L
             currentPaygCostRupiah = 0L
+            lastKnownBillingRupiah = 0L
             stopForeground(STOP_FOREGROUND_REMOVE)
             openMainMenuAfterFinish(resetAccumulation = true)
             stopSelf()
@@ -484,98 +497,6 @@ class TimerOverlayService : Service() {
             btnOperatorReset.requestFocusFromTouch()
         }
         startFiveMinuteShutdown(tvShutdownBig, tvShutdownSub, btnOperatorReset)
-    }
-
-    private fun showTimeoutModalOverlay() {
-        removeHudOverlay()
-        if (!Settings.canDrawOverlays(this)) {
-            openMainMenuForExtend()
-            return
-        }
-
-        dismissTimeoutOverlay()
-        isPromptVisible = true
-
-        val view = createOverlayContainer()
-
-        val params = WindowManager.LayoutParams(
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.MATCH_PARENT,
-            WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-            WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or
-                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON,
-            PixelFormat.TRANSLUCENT
-        ).apply {
-            gravity = Gravity.CENTER
-        }
-
-        val panelPrompt = view.findViewById<LinearLayout>(R.id.panelTimeExpiredPrompt)
-        val panelShutdown = view.findViewById<LinearLayout>(R.id.panelShutdownCountdown)
-        val btnYes = view.findViewById<Button>(R.id.btnTimeoutYes)
-        val btnNo = view.findViewById<Button>(R.id.btnTimeoutNo)
-        val tvPaymentTitle = view.findViewById<TextView>(R.id.tvPaymentTitle)
-        val tvPayQrisLabel = view.findViewById<TextView>(R.id.tvPayQrisLabel)
-        val layoutQrisPanel = view.findViewById<FrameLayout>(R.id.layoutQrisPanel)
-        val ivQrisCode = view.findViewById<ImageView>(R.id.ivQrisCode)
-        val tvShutdownBig = view.findViewById<TextView>(R.id.tvShutdownTimerBig)
-        val tvShutdownSub = view.findViewById<TextView>(R.id.tvShutdownSubtext)
-        val btnOperatorReset = view.findViewById<Button>(R.id.btnOperatorResetLock)
-
-        ivQrisCode.setImageResource(R.drawable.qr_payment_qris)
-
-        btnYes.setOnClickListener {
-            isPromptVisible = false
-            stopTimeoutAlarm()
-            dismissTimeoutOverlay()
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            openMainMenuForExtend()
-            stopSelf()
-        }
-
-        btnNo.setOnClickListener {
-            isPromptVisible = false
-            stopTimeoutAlarm()
-            val amountToPay = if (currentNominalRupiah > 0L) {
-                currentNominalRupiah
-            } else if (accumulatedTotalRupiah > 0L) {
-                accumulatedTotalRupiah
-            } else {
-                RentalPricingCalculator.PRESET_1_HOUR.nominalRupiah
-            }
-            val totalFormatted = RentalPricingCalculator.formatTotalCostRupiah(amountToPay)
-            tvPaymentTitle.visibility = View.VISIBLE
-            tvPaymentTitle.alpha = 1.0f
-            tvPaymentTitle.text = "Total Pembayaran Rental PS3 Anda $totalFormatted"
-            tvPayQrisLabel.visibility = View.VISIBLE
-            tvPayQrisLabel.text = "Bayar Pakai CASH atau QRIS"
-            layoutQrisPanel.visibility = View.VISIBLE
-            btnOperatorReset.visibility = View.VISIBLE
-            btnOperatorReset.text = "Kembali Ke Menu Timer"
-            panelPrompt.visibility = View.GONE
-            panelShutdown.visibility = View.VISIBLE
-            panelShutdown.bringToFront()
-            accumulatedTotalRupiah = 0L
-            currentNominalRupiah = 0L
-            btnOperatorReset.post {
-                btnOperatorReset.requestFocus()
-                btnOperatorReset.requestFocusFromTouch()
-            }
-            startFiveMinuteShutdown(tvShutdownBig, tvShutdownSub, btnOperatorReset)
-        }
-
-        btnOperatorReset.setOnClickListener {
-            stopTimeoutAlarm()
-            dismissTimeoutOverlay()
-            accumulatedTotalRupiah = 0L
-            currentNominalRupiah = 0L
-            stopForeground(STOP_FOREGROUND_REMOVE)
-            openMainMenuAfterFinish(resetAccumulation = true)
-            stopSelf()
-        }
-
-        windowManager.addView(view, params)
-        timeoutView = view
-        btnYes.post { btnYes.requestFocus() }
     }
 
     private fun startFiveMinuteShutdown(

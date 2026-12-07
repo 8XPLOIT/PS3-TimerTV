@@ -356,31 +356,126 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
-        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_custom_time, null)
-        val dialog = AlertDialog.Builder(this, R.style.Theme_PS3Timer_Dialog)
-            .setView(dialogView)
+        val density = resources.displayMetrics.density
+        fun dp(v: Int): Int = (v * density).toInt()
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setBackgroundColor(ContextCompat.getColor(this@MainActivity, R.color.bg_main_indigo))
+            setPadding(dp(24), dp(20), dp(24), dp(20))
+        }
+
+        val tvTitle = TextView(this).apply {
+            text = "Custom Waktu (Input Jam)"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
+            textSize = 20f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+        }
+        root.addView(tvTitle)
+
+        val tvSub = TextView(this).apply {
+            text = "Tarif Rp6.000,- per jam (contoh: 1 Jam Rp6.000,- s/d 12 Jam Rp72.000,- atau bebas)"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_secondary))
+            textSize = 13f
+            setPadding(0, dp(4), 0, dp(14))
+        }
+        root.addView(tvSub)
+
+        val etHours = EditText(this).apply {
+            inputType = android.text.InputType.TYPE_CLASS_NUMBER
+            hint = "Masukkan jumlah jam (min 1)"
+            setText("1")
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
+            setHintTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_secondary))
+            textSize = 18f
+            setPadding(dp(14), dp(10), dp(14), dp(10))
+            setBackgroundResource(R.drawable.bg_input_field)
+        }
+        root.addView(etHours)
+
+        val quickRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(0, dp(12), 0, dp(12))
+        }
+
+        fun makeQuickBtn(label: String): Button {
+            return Button(this).apply {
+                text = label
+                textSize = 13f
+                setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
+                setBackgroundResource(R.drawable.bg_tv_action_secondary)
+                isFocusable = true
+                stateListAnimator = null
+                val lp = LinearLayout.LayoutParams(0, dp(42), 1f).apply {
+                    setMargins(0, 0, dp(8), 0)
+                }
+                layoutParams = lp
+            }
+        }
+
+        val btnMinus1 = makeQuickBtn("- 1 Jam")
+        val btnPlus1 = makeQuickBtn("+ 1 Jam")
+        val btnPlus3 = makeQuickBtn("+ 3 Jam")
+        val btn12Jam = makeQuickBtn("12 Jam").apply {
+            layoutParams = LinearLayout.LayoutParams(0, dp(42), 1f)
+        }
+        quickRow.addView(btnMinus1)
+        quickRow.addView(btnPlus1)
+        quickRow.addView(btnPlus3)
+        quickRow.addView(btn12Jam)
+        root.addView(quickRow)
+
+        val tvPreviewDuration = TextView(this).apply {
+            text = "Durasi: 1 Jam (60 Menit)"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
+            textSize = 15f
+        }
+        root.addView(tvPreviewDuration)
+
+        val tvPreviewCost = TextView(this).apply {
+            text = "Total Biaya: Rp6.000,-"
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.accent_amber))
+            textSize = 18f
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setPadding(0, dp(4), 0, dp(16))
+        }
+        root.addView(tvPreviewCost)
+
+        val actionRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+
+        val btnCancel = Button(this).apply {
+            text = "Batal"
+            textSize = 14f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
+            setBackgroundResource(R.drawable.bg_tv_action_secondary)
+            isFocusable = true
+            stateListAnimator = null
+            layoutParams = LinearLayout.LayoutParams(0, dp(46), 1f).apply {
+                setMargins(0, 0, dp(10), 0)
+            }
+        }
+
+        val btnStart = Button(this).apply {
+            text = "Mulai Timer"
+            textSize = 14f
+            setTextColor(ContextCompat.getColor(this@MainActivity, R.color.text_primary))
+            setBackgroundResource(R.drawable.bg_tv_package_button)
+            isFocusable = true
+            stateListAnimator = null
+            layoutParams = LinearLayout.LayoutParams(0, dp(46), 1.4f)
+        }
+
+        actionRow.addView(btnCancel)
+        actionRow.addView(btnStart)
+        root.addView(actionRow)
+
+        val dialog = AlertDialog.Builder(this)
+            .setView(root)
             .create()
 
-        val etHours = dialogView.findViewById<EditText>(R.id.etCustomMinutes)
-        val tvPreviewDuration = dialogView.findViewById<TextView>(R.id.tvPreviewDuration)
-        val tvPreviewCost = dialogView.findViewById<TextView>(R.id.tvPreviewCost)
-        val btnMinus1 = dialogView.findViewById<Button>(R.id.btnMinus10)
-        val btnPlus1 = dialogView.findViewById<Button>(R.id.btnPlus10)
-        val btnPlus3 = dialogView.findViewById<Button>(R.id.btnPlus30)
-        val btnMinHours = dialogView.findViewById<Button>(R.id.btnMin10)
-        val btnOk = dialogView.findViewById<Button>(R.id.btnOk)
-        val btnCancel = dialogView.findViewById<Button>(R.id.btnCancel)
-        val btnStart = dialogView.findViewById<Button>(R.id.btnStartCustomTime)
-
-        etHours.hint = "Jam (min 1)"
-        btnMinus1.text = "- 1 Jam"
-        btnPlus1.text = "+ 1 Jam"
-        btnPlus3.text = "+ 3 Jam"
-        btnMinHours.text = "1 Jam"
-
         var selectedHours = 1L
-        var isConfirmed = false
-        etHours.setText("1")
 
         fun refreshPreview(rawHours: Long?): Boolean {
             val valid = rawHours != null && RentalPricingCalculator.isValidCustomHours(rawHours)
@@ -401,9 +496,8 @@ class MainActivity : AppCompatActivity() {
             return true
         }
 
-        fun syncEditTextToHours(h: Long) {
+        fun setHoursValue(h: Long) {
             selectedHours = h.coerceAtLeast(RentalPricingCalculator.MIN_CUSTOM_HOURS)
-            isConfirmed = false
             etHours.setText(selectedHours.toString())
             etHours.setSelection(etHours.text?.length ?: 0)
             refreshPreview(selectedHours)
@@ -415,7 +509,6 @@ class MainActivity : AppCompatActivity() {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
             override fun afterTextChanged(s: Editable?) {
-                isConfirmed = false
                 val parsed = s?.toString()?.trim()?.toLongOrNull()
                 if (parsed != null && parsed >= RentalPricingCalculator.MIN_CUSTOM_HOURS) {
                     selectedHours = parsed
@@ -426,37 +519,25 @@ class MainActivity : AppCompatActivity() {
 
         btnMinus1.setOnClickListener {
             val current = etHours.text?.toString()?.trim()?.toLongOrNull() ?: selectedHours
-            syncEditTextToHours((current - 1L).coerceAtLeast(RentalPricingCalculator.MIN_CUSTOM_HOURS))
+            setHoursValue((current - 1L).coerceAtLeast(RentalPricingCalculator.MIN_CUSTOM_HOURS))
         }
         btnPlus1.setOnClickListener {
             val current = etHours.text?.toString()?.trim()?.toLongOrNull() ?: selectedHours
-            syncEditTextToHours(current + 1L)
+            setHoursValue(current + 1L)
         }
         btnPlus3.setOnClickListener {
             val current = etHours.text?.toString()?.trim()?.toLongOrNull() ?: selectedHours
-            syncEditTextToHours(current + 3L)
+            setHoursValue(current + 3L)
         }
-        btnMinHours.setOnClickListener {
-            syncEditTextToHours(RentalPricingCalculator.MIN_CUSTOM_HOURS)
-        }
-
-        btnOk.setOnClickListener {
-            val parsed = etHours.text?.toString()?.trim()?.toLongOrNull()
-            if (!refreshPreview(parsed)) {
-                Toast.makeText(this, "Minimal 1 Jam (Rp6.000,-)", Toast.LENGTH_SHORT).show()
-                return@setOnClickListener
-            }
-            selectedHours = parsed!!
-            isConfirmed = true
-            btnStart.requestFocus()
+        btn12Jam.setOnClickListener {
+            setHoursValue(12L)
         }
 
         btnCancel.setOnClickListener { dialog.dismiss() }
 
         btnStart.setOnClickListener {
-            val parsed = etHours.text?.toString()?.trim()?.toLongOrNull()
-            val targetHours = if (isConfirmed) selectedHours else (parsed ?: selectedHours)
-            val pkg = RentalPricingCalculator.buildCustomHoursPackage(targetHours)
+            val parsed = etHours.text?.toString()?.trim()?.toLongOrNull() ?: selectedHours
+            val pkg = RentalPricingCalculator.buildCustomHoursPackage(parsed)
             if (pkg == null) {
                 Toast.makeText(this, "Minimal 1 Jam (Rp6.000,-)", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
