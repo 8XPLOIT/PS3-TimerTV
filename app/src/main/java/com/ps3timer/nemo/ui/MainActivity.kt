@@ -248,7 +248,6 @@ class MainActivity : AppCompatActivity() {
         isPayAsYouGoActive = false
         accumulatedRupiah = 0L
         TimerOverlayService.lastKnownBillingRupiah = 0L
-        TimerOverlayService.lastTotalRupiah = 0L
     }
 
     private fun startPayAsYouGoSession() {
