@@ -465,6 +465,12 @@ class TimerOverlayService : Service() {
 
         ivQrisCode.setImageResource(R.drawable.qr_payment_qris)
 
+        val tvExpiredBanner = view.findViewById<TextView>(R.id.tvTimeExpiredBanner)
+        tvExpiredBanner?.apply {
+            visibility = View.VISIBLE
+            text = "WAKTU ANDA SUDAH HABIS"
+            setTextColor(ContextCompat.getColor(this@TimerOverlayService, R.color.accent_amber))
+        }
         val totalFormatted = RentalPricingCalculator.formatTotalCostRupiah(finalCostRupiah)
         tvPaymentTitle.visibility = View.VISIBLE
         tvPaymentTitle.alpha = 1.0f

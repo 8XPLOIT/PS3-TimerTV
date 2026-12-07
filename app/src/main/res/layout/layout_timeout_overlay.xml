@@ -113,7 +113,19 @@
         android:paddingBottom="16dp"
         android:visibility="gone">
 
-        <TextView
+                    <TextView
+                android:id="@+id/tvTimeExpiredBanner"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="4dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="WAKTU ANDA SUDAH HABIS"
+                android:textColor="@color/accent_amber"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+<TextView
             android:id="@+id/tvPaymentTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
