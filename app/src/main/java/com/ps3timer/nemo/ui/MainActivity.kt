@@ -250,7 +250,29 @@ class MainActivity : AppCompatActivity() {
         // Efek zoom dinonaktifkan; indikator fokus cukup memakai perubahan warna latar drawable
     }
 
+    private fun shouldTriggerBillingOnMenuClickWhileRunning(): Boolean {
+        if (isAwaitingTimeoutExtendChoice) return false
+        return TimerOverlayService.isTimerRunning ||
+            isPayAsYouGoActive ||
+            TimerOverlayService.lastIsPayAsYouGo ||
+            accumulatedRupiah > 0L ||
+            TimerOverlayService.lastTotalRupiah > 0L
+    }
+
+    private fun triggerBillingPopupForRunningSession() {
+        val intent = Intent(this, TimerOverlayService::class.java).apply {
+            action = TimerOverlayService.ACTION_SHOW_SWITCH_BILLING
+        }
+        startService(intent)
+        isPayAsYouGoActive = false
+        updateActiveSessionBanner(false, 0L, "", false, 0L)
+    }
+
     private fun startPayAsYouGoSession() {
+        if (shouldTriggerBillingOnMenuClickWhileRunning()) {
+            triggerBillingPopupForRunningSession()
+            return
+        }
         if (!Settings.canDrawOverlays(this)) {
             showOverlayPermissionGuideDialog()
             return
@@ -280,6 +302,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startRentalSession(rentalPackage: RentalPackage) {
+        if (shouldTriggerBillingOnMenuClickWhileRunning()) {
+            triggerBillingPopupForRunningSession()
+            return
+        }
         if (!Settings.canDrawOverlays(this)) {
             showOverlayPermissionGuideDialog()
             return
@@ -320,6 +346,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showCustomNominalDialog() {
+        if (shouldTriggerBillingOnMenuClickWhileRunning()) {
+            triggerBillingPopupForRunningSession()
+            return
+        }
         val dialogView = layoutInflater.inflate(R.layout.dialog_custom_price, null)
         val etNominal = dialogView.findViewById<EditText>(R.id.etCustomNominal)
         val btnOkNominal = dialogView.findViewById<Button>(R.id.btnOkNominal)
@@ -430,6 +460,10 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showCustomTimeDialog() {
+        if (shouldTriggerBillingOnMenuClickWhileRunning()) {
+            triggerBillingPopupForRunningSession()
+            return
+        }
         val dialogView = layoutInflater.inflate(R.layout.dialog_custom_time, null)
         val etMinutes = dialogView.findViewById<EditText>(R.id.etCustomMinutes)
         val btnOkTime = dialogView.findViewById<Button>(R.id.btnOkTime)
