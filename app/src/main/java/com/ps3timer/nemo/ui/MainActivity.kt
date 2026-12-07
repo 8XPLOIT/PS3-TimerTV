@@ -46,8 +46,9 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnPkg1Hour: LinearLayout
     private lateinit var btnPkg2Hour: LinearLayout
     private lateinit var btnPkg3Hour: LinearLayout
-    private lateinit var btnPkgCustomPrice: LinearLayout
-    private lateinit var btnPkgCustomTime: LinearLayout
+    private lateinit var btnPkg4Hour: LinearLayout
+    private lateinit var btnPkg5Hour: LinearLayout
+    private lateinit var btnPkgCustomHours: LinearLayout
     private lateinit var btnPkgUpToYou: LinearLayout
 
     private var isAwaitingTimeoutExtendChoice: Boolean = false
@@ -195,8 +196,9 @@ class MainActivity : AppCompatActivity() {
         btnPkg1Hour = findViewById(R.id.btnPkg1Hour)
         btnPkg2Hour = findViewById(R.id.btnPkg2Hour)
         btnPkg3Hour = findViewById(R.id.btnPkg3Hour)
-        btnPkgCustomPrice = findViewById(R.id.btnPkgCustomPrice)
-        btnPkgCustomTime = findViewById(R.id.btnPkgCustomTime)
+        btnPkg4Hour = findViewById(R.id.btnPkg4Hour)
+        btnPkg5Hour = findViewById(R.id.btnPkg5Hour)
+        btnPkgCustomHours = findViewById(R.id.btnPkgCustomHours)
         btnPkgUpToYou = findViewById(R.id.btnPkgUpToYou)
     }
 
@@ -204,8 +206,9 @@ class MainActivity : AppCompatActivity() {
         btnPkg1Hour.setOnClickListener { startRentalSession(RentalPricingCalculator.PRESET_1_HOUR) }
         btnPkg2Hour.setOnClickListener { startRentalSession(RentalPricingCalculator.PRESET_2_HOUR) }
         btnPkg3Hour.setOnClickListener { startRentalSession(RentalPricingCalculator.PRESET_3_HOUR) }
-        btnPkgCustomPrice.setOnClickListener { showCustomNominalDialog() }
-        btnPkgCustomTime.setOnClickListener { showCustomTimeDialog() }
+        btnPkg4Hour.setOnClickListener { startRentalSession(RentalPricingCalculator.PRESET_4_HOUR) }
+        btnPkg5Hour.setOnClickListener { startRentalSession(RentalPricingCalculator.PRESET_5_HOUR) }
+        btnPkgCustomHours.setOnClickListener { showCustomHoursDialog() }
         btnPkgUpToYou.setOnClickListener { startPayAsYouGoSession() }
 
         btnOverlayPermission.setOnClickListener { openOverlayPermissionSettings() }
@@ -256,7 +259,8 @@ class MainActivity : AppCompatActivity() {
             isPayAsYouGoActive ||
             TimerOverlayService.lastIsPayAsYouGo ||
             accumulatedRupiah > 0L ||
-            TimerOverlayService.lastTotalRupiah > 0L
+            TimerOverlayService.lastTotalRupiah > 0L ||
+            TimerOverlayService.lastKnownBillingRupiah > 0L
     }
 
     private fun triggerBillingPopupForRunningSession() {
@@ -266,6 +270,202 @@ class MainActivity : AppCompatActivity() {
         startService(intent)
         isPayAsYouGoActive = false
         updateActiveSessionBanner(false, 0L, "", false, 0L)
+    }
+
+    private fun startPayAsYouGoSession() {
+        if (shouldTriggerBillingOnMenuClickWhileRunning()) {
+            triggerBillingPopupForRunningSession()
+            return
+        }
+        if (!Settings.canDrawOverlays(this)) {
+            showOverlayPermissionGuideDialog()
+            return
+        }
+
+        val isExtension = isAwaitingTimeoutExtendChoice
+        isAwaitingTimeoutExtendChoice = false
+        isPayAsYouGoActive = true
+
+        val serviceIntent = Intent(this, TimerOverlayService::class.java).apply {
+            action = TimerOverlayService.ACTION_START_TIMER
+            putExtra(TimerOverlayService.EXTRA_PACKAGE_TITLE, RentalPricingCalculator.UP_TO_YOU_PACKAGE.title)
+            putExtra(TimerOverlayService.EXTRA_DURATION_SECONDS, 0L)
+            putExtra(TimerOverlayService.EXTRA_NOMINAL_RUPIAH, 0L)
+            putExtra(TimerOverlayService.EXTRA_IS_EXTENSION_SESSION, isExtension)
+            putExtra(TimerOverlayService.EXTRA_IS_PAY_AS_YOU_GO, true)
+        }
+        ContextCompat.startForegroundService(this, serviceIntent)
+
+        Toast.makeText(
+            this,
+            "Mode Up To You aktif (Rp100,- / menit). Silahkan pindah ke Input HDMI PS3.",
+            Toast.LENGTH_LONG
+        ).show()
+
+        moveTaskToBack(true)
+    }
+
+    private fun startRentalSession(rentalPackage: RentalPackage) {
+        if (shouldTriggerBillingOnMenuClickWhileRunning()) {
+            triggerBillingPopupForRunningSession()
+            return
+        }
+        if (!Settings.canDrawOverlays(this)) {
+            showOverlayPermissionGuideDialog()
+            return
+        }
+
+        val isExtension = isAwaitingTimeoutExtendChoice
+        accumulatedRupiah = if (isExtension) {
+            accumulatedRupiah + rentalPackage.nominalRupiah
+        } else {
+            rentalPackage.nominalRupiah
+        }
+        isAwaitingTimeoutExtendChoice = false
+        isPayAsYouGoActive = false
+
+        val serviceIntent = Intent(this, TimerOverlayService::class.java).apply {
+            action = TimerOverlayService.ACTION_START_TIMER
+            putExtra(TimerOverlayService.EXTRA_PACKAGE_TITLE, rentalPackage.title)
+            putExtra(TimerOverlayService.EXTRA_DURATION_SECONDS, rentalPackage.durationSeconds)
+            putExtra(TimerOverlayService.EXTRA_NOMINAL_RUPIAH, rentalPackage.nominalRupiah)
+            putExtra(TimerOverlayService.EXTRA_IS_EXTENSION_SESSION, isExtension)
+            putExtra(TimerOverlayService.EXTRA_IS_PAY_AS_YOU_GO, false)
+        }
+        ContextCompat.startForegroundService(this, serviceIntent)
+
+        val readable = RentalPricingCalculator.formatDurationReadable(rentalPackage.durationSeconds)
+        Toast.makeText(
+            this,
+            "Timer aktif ($readable). Silahkan pindah ke Input HDMI PS3.",
+            Toast.LENGTH_LONG
+        ).show()
+
+        moveTaskToBack(true)
+    }
+
+    private fun hideKeyboard(view: View) {
+        val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
+        imm?.hideSoftInputFromWindow(view.windowToken, 0)
+    }
+
+    private fun showCustomHoursDialog() {
+        if (shouldTriggerBillingOnMenuClickWhileRunning()) {
+            triggerBillingPopupForRunningSession()
+            return
+        }
+
+        val dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_custom_time, null)
+        val dialog = AlertDialog.Builder(this, R.style.Theme_PS3Timer_Dialog)
+            .setView(dialogView)
+            .create()
+
+        val etHours = dialogView.findViewById<EditText>(R.id.etCustomMinutes)
+        val tvPreviewDuration = dialogView.findViewById<TextView>(R.id.tvPreviewDuration)
+        val tvPreviewCost = dialogView.findViewById<TextView>(R.id.tvPreviewCost)
+        val btnMinus1 = dialogView.findViewById<Button>(R.id.btnMinus10)
+        val btnPlus1 = dialogView.findViewById<Button>(R.id.btnPlus10)
+        val btnPlus3 = dialogView.findViewById<Button>(R.id.btnPlus30)
+        val btnMinHours = dialogView.findViewById<Button>(R.id.btnMin10)
+        val btnOk = dialogView.findViewById<Button>(R.id.btnOk)
+        val btnCancel = dialogView.findViewById<Button>(R.id.btnCancel)
+        val btnStart = dialogView.findViewById<Button>(R.id.btnStartCustomTime)
+
+        etHours.hint = "Jam (min 1)"
+        btnMinus1.text = "- 1 Jam"
+        btnPlus1.text = "+ 1 Jam"
+        btnPlus3.text = "+ 3 Jam"
+        btnMinHours.text = "1 Jam"
+
+        var selectedHours = 1L
+        var isConfirmed = false
+        etHours.setText("1")
+
+        fun refreshPreview(rawHours: Long?): Boolean {
+            val valid = rawHours != null && RentalPricingCalculator.isValidCustomHours(rawHours)
+            if (!valid) {
+                tvPreviewDuration.text = "Durasi: 0 Jam"
+                tvPreviewCost.text = "Total Biaya: Rp0,- (Minimal 1 Jam = Rp6.000,-)"
+                btnStart.isEnabled = false
+                btnStart.alpha = 0.5f
+                return false
+            }
+            val h = rawHours!!
+            val cost = RentalPricingCalculator.calculateCustomHoursCostRupiah(h)
+            val secs = RentalPricingCalculator.calculateCustomHoursDurationSeconds(h)
+            tvPreviewDuration.text = "Durasi: ${RentalPricingCalculator.formatDurationReadable(secs)}"
+            tvPreviewCost.text = "Total Biaya: ${RentalPricingCalculator.formatTotalCostRupiah(cost)}"
+            btnStart.isEnabled = true
+            btnStart.alpha = 1.0f
+            return true
+        }
+
+        fun syncEditTextToHours(h: Long) {
+            selectedHours = h.coerceAtLeast(RentalPricingCalculator.MIN_CUSTOM_HOURS)
+            isConfirmed = false
+            etHours.setText(selectedHours.toString())
+            etHours.setSelection(etHours.text?.length ?: 0)
+            refreshPreview(selectedHours)
+        }
+
+        refreshPreview(selectedHours)
+
+        etHours.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                isConfirmed = false
+                val parsed = s?.toString()?.trim()?.toLongOrNull()
+                if (parsed != null && parsed >= RentalPricingCalculator.MIN_CUSTOM_HOURS) {
+                    selectedHours = parsed
+                }
+                refreshPreview(parsed)
+            }
+        })
+
+        btnMinus1.setOnClickListener {
+            val current = etHours.text?.toString()?.trim()?.toLongOrNull() ?: selectedHours
+            syncEditTextToHours((current - 1L).coerceAtLeast(RentalPricingCalculator.MIN_CUSTOM_HOURS))
+        }
+        btnPlus1.setOnClickListener {
+            val current = etHours.text?.toString()?.trim()?.toLongOrNull() ?: selectedHours
+            syncEditTextToHours(current + 1L)
+        }
+        btnPlus3.setOnClickListener {
+            val current = etHours.text?.toString()?.trim()?.toLongOrNull() ?: selectedHours
+            syncEditTextToHours(current + 3L)
+        }
+        btnMinHours.setOnClickListener {
+            syncEditTextToHours(RentalPricingCalculator.MIN_CUSTOM_HOURS)
+        }
+
+        btnOk.setOnClickListener {
+            val parsed = etHours.text?.toString()?.trim()?.toLongOrNull()
+            if (!refreshPreview(parsed)) {
+                Toast.makeText(this, "Minimal 1 Jam (Rp6.000,-)", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            selectedHours = parsed!!
+            isConfirmed = true
+            btnStart.requestFocus()
+        }
+
+        btnCancel.setOnClickListener { dialog.dismiss() }
+
+        btnStart.setOnClickListener {
+            val parsed = etHours.text?.toString()?.trim()?.toLongOrNull()
+            val targetHours = if (isConfirmed) selectedHours else (parsed ?: selectedHours)
+            val pkg = RentalPricingCalculator.buildCustomHoursPackage(targetHours)
+            if (pkg == null) {
+                Toast.makeText(this, "Minimal 1 Jam (Rp6.000,-)", Toast.LENGTH_SHORT).show()
+                return@setOnClickListener
+            }
+            dialog.dismiss()
+            startRentalSession(pkg)
+        }
+
+        dialog.show()
+        btnStart.requestFocus()
     }
 
     private fun startPayAsYouGoSession() {

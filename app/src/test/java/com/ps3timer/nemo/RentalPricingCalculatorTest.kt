@@ -11,28 +11,20 @@ import org.junit.Test
 class RentalPricingCalculatorTest {
 
     @Test
-    fun rejectsNominalBelowMinimum6000() {
-        assertFalse(RentalPricingCalculator.isValidCustomNominal(5_900L))
-        assertEquals(0L, RentalPricingCalculator.calculateCustomDurationSeconds(5_900L))
-        assertNull(RentalPricingCalculator.buildCustomPackage(5_900L))
-    }
+    fun calculatesPresetAndCustomHoursPricing() {
+        assertEquals(6_000L, RentalPricingCalculator.PRESET_1_HOUR.nominalRupiah)
+        assertEquals(24_000L, RentalPricingCalculator.PRESET_4_HOUR.nominalRupiah)
+        assertEquals(30_000L, RentalPricingCalculator.PRESET_5_HOUR.nominalRupiah)
 
-    @Test
-    fun calculatesOddCustomNominal6100As61Minutes() {
-        assertTrue(RentalPricingCalculator.isValidCustomNominal(6_100L))
-        assertEquals(61L * 60L, RentalPricingCalculator.calculateCustomDurationSeconds(6_100L))
-        val pkg = RentalPricingCalculator.buildCustomPackage(6_100L)
-        assertNotNull(pkg)
-        assertEquals(6_100L, pkg!!.nominalRupiah)
-        assertEquals(3_660L, pkg.durationSeconds)
-    }
+        assertFalse(RentalPricingCalculator.isValidCustomHours(0L))
+        assertNull(RentalPricingCalculator.buildCustomHoursPackage(0L))
 
-    @Test
-    fun calculatesCustomTimeBlocks() {
-        assertFalse(RentalPricingCalculator.isValidCustomMinutes(5L))
-        assertEquals(1_000L, RentalPricingCalculator.calculateCustomTimeCostRupiah(10L))
-        assertEquals(2_000L, RentalPricingCalculator.calculateCustomTimeCostRupiah(15L))
-        assertEquals(3_000L, RentalPricingCalculator.calculateCustomTimeCostRupiah(30L))
+        assertTrue(RentalPricingCalculator.isValidCustomHours(12L))
+        assertEquals(72_000L, RentalPricingCalculator.calculateCustomHoursCostRupiah(12L))
+        val pkg12 = RentalPricingCalculator.buildCustomHoursPackage(12L)
+        assertNotNull(pkg12)
+        assertEquals(72_000L, pkg12!!.nominalRupiah)
+        assertEquals(43_200L, pkg12.durationSeconds)
     }
 
     @Test
@@ -42,7 +34,6 @@ class RentalPricingCalculatorTest {
         assertEquals(200L, RentalPricingCalculator.calculatePayAsYouGoRunningCost(125L))
 
         assertEquals(6_000L, RentalPricingCalculator.calculatePayAsYouGoFinalCost(60L))
-        assertEquals(6_000L, RentalPricingCalculator.calculatePayAsYouGoFinalCost(3_600L))
         assertEquals(6_500L, RentalPricingCalculator.calculatePayAsYouGoFinalCost(3_900L))
     }
 }

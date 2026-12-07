@@ -181,10 +181,10 @@
             android:focusable="true"
             android:gravity="center_vertical"
             android:nextFocusRight="@+id/btnPkg2Hour"
-            android:nextFocusDown="@+id/btnPkgCustomPrice"
+            android:nextFocusDown="@+id/btnPkg4Hour"
             android:orientation="vertical"
-            android:paddingStart="20dp"
-            android:paddingEnd="16dp">
+            android:paddingStart="18dp"
+            android:paddingEnd="14dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -192,7 +192,7 @@
                 android:maxLines="1"
                 android:text="@string/pkg_1_hour"
                 android:textColor="@color/text_primary"
-                android:textSize="20sp"
+                android:textSize="19sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -217,10 +217,10 @@
             android:gravity="center_vertical"
             android:nextFocusLeft="@+id/btnPkg1Hour"
             android:nextFocusRight="@+id/btnPkg3Hour"
-            android:nextFocusDown="@+id/btnPkgCustomPrice"
+            android:nextFocusDown="@+id/btnPkg5Hour"
             android:orientation="vertical"
-            android:paddingStart="20dp"
-            android:paddingEnd="16dp">
+            android:paddingStart="18dp"
+            android:paddingEnd="14dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -228,7 +228,7 @@
                 android:maxLines="1"
                 android:text="@string/pkg_2_hour"
                 android:textColor="@color/text_primary"
-                android:textSize="20sp"
+                android:textSize="19sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -251,10 +251,10 @@
             android:focusable="true"
             android:gravity="center_vertical"
             android:nextFocusLeft="@+id/btnPkg2Hour"
-            android:nextFocusDown="@+id/btnPkgCustomTime"
+            android:nextFocusDown="@+id/btnPkgCustomHours"
             android:orientation="vertical"
-            android:paddingStart="20dp"
-            android:paddingEnd="16dp">
+            android:paddingStart="18dp"
+            android:paddingEnd="14dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -262,7 +262,7 @@
                 android:maxLines="1"
                 android:text="@string/pkg_3_hour"
                 android:textColor="@color/text_primary"
-                android:textSize="20sp"
+                android:textSize="19sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -276,7 +276,7 @@
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Baris 2: Input Harga & Tambah Waktu -->
+    <!-- Baris 2: 4 Jam, 5 Jam, Custom Waktu -->
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -285,7 +285,7 @@
         android:orientation="horizontal">
 
         <LinearLayout
-            android:id="@+id/btnPkgCustomPrice"
+            android:id="@+id/btnPkg4Hour"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginEnd="12dp"
@@ -295,19 +295,19 @@
             android:focusable="true"
             android:gravity="center_vertical"
             android:nextFocusUp="@+id/btnPkg1Hour"
-            android:nextFocusRight="@+id/btnPkgCustomTime"
+            android:nextFocusRight="@+id/btnPkg5Hour"
             android:nextFocusDown="@+id/btnPkgUpToYou"
             android:orientation="vertical"
-            android:paddingStart="22dp"
-            android:paddingEnd="18dp">
+            android:paddingStart="18dp"
+            android:paddingEnd="14dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:text="@string/pkg_custom_price"
+                android:text="@string/pkg_4_hour"
                 android:textColor="@color/text_primary"
-                android:textSize="20sp"
+                android:textSize="19sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -315,13 +315,50 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:maxLines="1"
-                android:text="@string/pkg_custom_price_sub"
+                android:text="@string/pkg_4_hour_sub"
                 android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
         </LinearLayout>
 
         <LinearLayout
-            android:id="@+id/btnPkgCustomTime"
+            android:id="@+id/btnPkg5Hour"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginEnd="12dp"
+            android:layout_weight="1"
+            android:background="@drawable/bg_tv_package_button"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center_vertical"
+            android:nextFocusUp="@+id/btnPkg2Hour"
+            android:nextFocusLeft="@+id/btnPkg4Hour"
+            android:nextFocusRight="@+id/btnPkgCustomHours"
+            android:nextFocusDown="@+id/btnPkgUpToYou"
+            android:orientation="vertical"
+            android:paddingStart="18dp"
+            android:paddingEnd="14dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:maxLines="1"
+                android:text="@string/pkg_5_hour"
+                android:textColor="@color/text_primary"
+                android:textSize="19sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:maxLines="1"
+                android:text="@string/pkg_5_hour_sub"
+                android:textColor="@color/text_secondary"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/btnPkgCustomHours"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
@@ -330,19 +367,19 @@
             android:focusable="true"
             android:gravity="center_vertical"
             android:nextFocusUp="@+id/btnPkg3Hour"
-            android:nextFocusLeft="@+id/btnPkgCustomPrice"
+            android:nextFocusLeft="@+id/btnPkg5Hour"
             android:nextFocusDown="@+id/btnPkgUpToYou"
             android:orientation="vertical"
-            android:paddingStart="22dp"
-            android:paddingEnd="18dp">
+            android:paddingStart="18dp"
+            android:paddingEnd="14dp">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
-                android:text="@string/pkg_custom_time"
+                android:text="@string/pkg_custom_hours"
                 android:textColor="@color/text_primary"
-                android:textSize="20sp"
+                android:textSize="19sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -350,13 +387,13 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="3dp"
                 android:maxLines="1"
-                android:text="@string/pkg_custom_time_sub"
+                android:text="@string/pkg_custom_hours_sub"
                 android:textColor="@color/text_secondary"
-                android:textSize="13sp" />
+                android:textSize="12sp" />
         </LinearLayout>
     </LinearLayout>
 
-    <!-- Baris 3: Up To You (proporsional dan seluruh teks muat rapi di layar TV) -->
+    <!-- Baris 3: Up To You -->
     <LinearLayout
         android:id="@+id/btnPkgUpToYou"
         android:layout_width="match_parent"
@@ -367,7 +404,7 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:nextFocusUp="@+id/btnPkgCustomPrice"
+        android:nextFocusUp="@+id/btnPkg4Hour"
         android:orientation="horizontal"
         android:paddingStart="22dp"
         android:paddingTop="8dp"

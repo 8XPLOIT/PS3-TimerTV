@@ -12,13 +12,10 @@ data class RentalPackage(
 
 object RentalPricingCalculator {
 
-    const val MIN_CUSTOM_NOMINAL = 6_000L
-    const val MIN_PAYG_TOTAL_RUPIAH = 6_000L
+    const val MIN_CUSTOM_HOURS = 1L
+    const val COST_PER_HOUR_RUPIAH = 6_000L
     const val COST_PER_MINUTE_RUPIAH = 100L
-    const val MIN_CUSTOM_TIME_MINUTES = 10L
-    const val TIME_STEP_MINUTES = 10L
-    const val TIME_STEP_COST_RUPIAH = 1_000L
-
+    const val MIN_PAYG_TOTAL_RUPIAH = 6_000L
     private const val SECONDS_PER_HOUR = 3_600L
 
     val PRESET_1_HOUR = RentalPackage(
@@ -39,6 +36,18 @@ object RentalPricingCalculator {
         durationSeconds = 3 * SECONDS_PER_HOUR
     )
 
+    val PRESET_4_HOUR = RentalPackage(
+        title = "4 Jam - Rp24.000,-",
+        nominalRupiah = 24_000L,
+        durationSeconds = 4 * SECONDS_PER_HOUR
+    )
+
+    val PRESET_5_HOUR = RentalPackage(
+        title = "5 Jam - Rp30.000,-",
+        nominalRupiah = 30_000L,
+        durationSeconds = 5 * SECONDS_PER_HOUR
+    )
+
     val UP_TO_YOU_PACKAGE = RentalPackage(
         title = "Up To You",
         nominalRupiah = 0L,
@@ -46,57 +55,37 @@ object RentalPricingCalculator {
         isPayAsYouGo = true
     )
 
-    fun isValidCustomNominal(nominalRupiah: Long): Boolean {
-        return nominalRupiah >= MIN_CUSTOM_NOMINAL
+    fun isValidCustomHours(hours: Long): Boolean {
+        return hours >= MIN_CUSTOM_HOURS
     }
 
-    fun calculateCustomDurationSeconds(nominalRupiah: Long): Long {
-        if (!isValidCustomNominal(nominalRupiah)) return 0L
-        val minutes = nominalRupiah / COST_PER_MINUTE_RUPIAH
-        return minutes * 60L
+    fun calculateCustomHoursCostRupiah(hours: Long): Long {
+        if (!isValidCustomHours(hours)) return 0L
+        return hours * COST_PER_HOUR_RUPIAH
     }
 
-    // Argo berjalan per menit: 0..59s = Rp0,-, 60..119s = Rp100,-, 120..179s = Rp200,-, dst.
+    fun calculateCustomHoursDurationSeconds(hours: Long): Long {
+        if (!isValidCustomHours(hours)) return 0L
+        return hours * SECONDS_PER_HOUR
+    }
+
+    fun buildCustomHoursPackage(hours: Long): RentalPackage? {
+        if (!isValidCustomHours(hours)) return null
+        val cost = calculateCustomHoursCostRupiah(hours)
+        return RentalPackage(
+            title = "Custom $hours Jam - ${formatTotalCostRupiah(cost)}",
+            nominalRupiah = cost,
+            durationSeconds = calculateCustomHoursDurationSeconds(hours)
+        )
+    }
+
     fun calculatePayAsYouGoRunningCost(elapsedSeconds: Long): Long {
         val safeSec = elapsedSeconds.coerceAtLeast(0L)
-        val minutesElapsed = safeSec / 60L
-        return minutesElapsed * COST_PER_MINUTE_RUPIAH
+        return (safeSec / 60L) * COST_PER_MINUTE_RUPIAH
     }
 
-    // Tagihan akhir Up To You: minimal Rp6.000,-; jika sudah lebih dari Rp6.000,- pakai nilai aktualnya
     fun calculatePayAsYouGoFinalCost(elapsedSeconds: Long): Long {
-        val running = calculatePayAsYouGoRunningCost(elapsedSeconds)
-        return running.coerceAtLeast(MIN_PAYG_TOTAL_RUPIAH)
-    }
-
-    fun buildCustomPackage(nominalRupiah: Long): RentalPackage? {
-        val seconds = calculateCustomDurationSeconds(nominalRupiah)
-        if (seconds <= 0L) return null
-        return RentalPackage(
-            title = "Custom - ${formatTotalCostRupiah(nominalRupiah)}",
-            nominalRupiah = nominalRupiah,
-            durationSeconds = seconds
-        )
-    }
-
-    fun isValidCustomMinutes(minutes: Long): Boolean {
-        return minutes >= MIN_CUSTOM_TIME_MINUTES
-    }
-
-    fun calculateCustomTimeCostRupiah(minutes: Long): Long {
-        if (!isValidCustomMinutes(minutes)) return 0L
-        val blocks = (minutes + TIME_STEP_MINUTES - 1L) / TIME_STEP_MINUTES
-        return blocks * TIME_STEP_COST_RUPIAH
-    }
-
-    fun buildCustomTimePackage(minutes: Long): RentalPackage? {
-        if (!isValidCustomMinutes(minutes)) return null
-        val cost = calculateCustomTimeCostRupiah(minutes)
-        return RentalPackage(
-            title = "Custom Waktu ($minutes Menit) - ${formatTotalCostRupiah(cost)}",
-            nominalRupiah = cost,
-            durationSeconds = minutes * 60L
-        )
+        return calculatePayAsYouGoRunningCost(elapsedSeconds).coerceAtLeast(MIN_PAYG_TOTAL_RUPIAH)
     }
 
     fun formatDurationReadable(totalSeconds: Long): String {
@@ -111,8 +100,7 @@ object RentalPricingCalculator {
         if (minutes > 0L) parts.add("$minutes Menit")
         if (seconds > 0L) parts.add("$seconds Detik")
 
-        val humanText = parts.joinToString(" ")
-        return "$humanText ($totalMinutes Menit)"
+        return "${parts.joinToString(" ")} ($totalMinutes Menit)"
     }
 
     fun formatClockHMS(totalSeconds: Long): String {
@@ -123,18 +111,8 @@ object RentalPricingCalculator {
         return String.format(Locale.US, "%02d:%02d:%02d", hours, minutes, seconds)
     }
 
-    fun formatRupiah(amount: Long): String {
-        val formatter = NumberFormat.getInstance(Locale("in", "ID"))
-        return "Rp ${formatter.format(amount)},-"
-    }
-
     fun formatTotalCostRupiah(amount: Long): String {
         val formatter = NumberFormat.getInstance(Locale("in", "ID"))
         return "Rp${formatter.format(amount)},-"
-    }
-
-    fun formatRupiahClean(amount: Long): String {
-        val formatter = NumberFormat.getInstance(Locale("in", "ID"))
-        return "Rp${formatter.format(amount)}"
     }
 }

@@ -107,14 +107,15 @@ class TimerOverlayService : Service() {
                     }
                     (baseCarry + stepCost).coerceAtLeast(RentalPricingCalculator.MIN_PAYG_TOTAL_RUPIAH)
                 } else {
-                    if (currentNominalRupiah > 0L) {
-                        currentNominalRupiah
-                    } else if (accumulatedTotalRupiah > 0L) {
-                        accumulatedTotalRupiah
-                    } else {
-                        0L
+                    when {
+                        currentNominalRupiah > 0L -> currentNominalRupiah
+                        accumulatedTotalRupiah > 0L -> accumulatedTotalRupiah
+                        lastKnownBillingRupiah > 0L -> lastKnownBillingRupiah
+                        lastTotalRupiah > 0L -> lastTotalRupiah
+                        else -> RentalPricingCalculator.PRESET_1_HOUR.nominalRupiah
                     }
                 }
+                lastKnownBillingRupiah = switchCost
                 stopAllTimers()
                 stopTimeoutAlarm()
                 removeHudOverlay()
@@ -164,14 +165,15 @@ class TimerOverlayService : Service() {
                     }
                     (baseCarry + stepCost).coerceAtLeast(RentalPricingCalculator.MIN_PAYG_TOTAL_RUPIAH)
                 } else {
-                    if (currentNominalRupiah > 0L) {
-                        currentNominalRupiah
-                    } else if (accumulatedTotalRupiah > 0L) {
-                        accumulatedTotalRupiah
-                    } else {
-                        0L
+                    when {
+                        currentNominalRupiah > 0L -> currentNominalRupiah
+                        accumulatedTotalRupiah > 0L -> accumulatedTotalRupiah
+                        lastKnownBillingRupiah > 0L -> lastKnownBillingRupiah
+                        lastTotalRupiah > 0L -> lastTotalRupiah
+                        else -> RentalPricingCalculator.PRESET_1_HOUR.nominalRupiah
                     }
                 }
+                lastKnownBillingRupiah = billableCost
                 stopAllTimers()
                 stopTimeoutAlarm()
                 removeHudOverlay()
