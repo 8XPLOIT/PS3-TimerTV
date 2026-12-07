@@ -1,2 +1,2 @@
--keep class com.ps3timer.nemo.** { *; }
+-keep class com.ps3timertv.nemo.** { *; }
 -dontwarn android.app.**

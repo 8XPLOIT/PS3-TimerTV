@@ -1,4 +1,4 @@
-package com.ps3timer.nemo.receiver
+package com.ps3timertv.nemo.receiver
 
 import android.app.admin.DeviceAdminReceiver
 import android.content.Context

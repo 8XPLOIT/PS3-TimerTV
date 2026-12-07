@@ -1,4 +1,4 @@
-package com.ps3timer.nemo.util
+package com.ps3timertv.nemo.util
 
 import android.accessibilityservice.AccessibilityService
 import android.app.admin.DevicePolicyManager
@@ -7,8 +7,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.PowerManager
-import com.ps3timer.nemo.receiver.TvDeviceAdminReceiver
-import com.ps3timer.nemo.service.TvPowerAccessibilityService
+import com.ps3timertv.nemo.receiver.TvDeviceAdminReceiver
+import com.ps3timertv.nemo.service.TvPowerAccessibilityService
 
 object TvShutdownManager {
 

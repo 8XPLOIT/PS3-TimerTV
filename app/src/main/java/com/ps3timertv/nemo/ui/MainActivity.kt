@@ -1,4 +1,4 @@
-package com.ps3timer.nemo.ui
+package com.ps3timertv.nemo.ui
 
 import android.Manifest
 import android.app.admin.DevicePolicyManager
@@ -28,12 +28,12 @@ import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
-import com.ps3timer.nemo.R
-import com.ps3timer.nemo.model.RentalPackage
-import com.ps3timer.nemo.model.RentalPricingCalculator
-import com.ps3timer.nemo.receiver.TvDeviceAdminReceiver
-import com.ps3timer.nemo.service.TimerOverlayService
-import com.ps3timer.nemo.util.TvShutdownManager
+import com.ps3timertv.nemo.R
+import com.ps3timertv.nemo.model.RentalPackage
+import com.ps3timertv.nemo.model.RentalPricingCalculator
+import com.ps3timertv.nemo.receiver.TvDeviceAdminReceiver
+import com.ps3timertv.nemo.service.TimerOverlayService
+import com.ps3timertv.nemo.util.TvShutdownManager
 
 class MainActivity : AppCompatActivity() {
 
@@ -632,7 +632,7 @@ class MainActivity : AppCompatActivity() {
             append("\n\n")
             append("Alternatif ADB untuk Google TV:")
             append("\n")
-            append("adb shell appops set com.ps3timer.nemo SYSTEM_ALERT_WINDOW allow")
+            append("adb shell appops set com.ps3timertv.nemo SYSTEM_ALERT_WINDOW allow")
         }
 
         AlertDialog.Builder(this)

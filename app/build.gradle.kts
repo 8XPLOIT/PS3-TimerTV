@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.ps3timer.nemo"
+    namespace = "com.ps3timertv.nemo"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.ps3timer.nemo"
+        applicationId = "com.ps3timertv.nemo"
         minSdk = 26
         targetSdk = 34
         versionCode = 4

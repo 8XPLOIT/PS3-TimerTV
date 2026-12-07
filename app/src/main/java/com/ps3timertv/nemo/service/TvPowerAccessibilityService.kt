@@ -1,4 +1,4 @@
-package com.ps3timer.nemo.service
+package com.ps3timertv.nemo.service
 
 import android.accessibilityservice.AccessibilityService
 import android.view.accessibility.AccessibilityEvent

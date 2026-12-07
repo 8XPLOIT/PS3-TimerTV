@@ -1,4 +1,4 @@
-package com.ps3timer.nemo.model
+package com.ps3timertv.nemo.model
 
 import java.text.NumberFormat
 import java.util.Locale

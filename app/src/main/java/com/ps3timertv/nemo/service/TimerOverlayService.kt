@@ -1,4 +1,4 @@
-package com.ps3timer.nemo.service
+package com.ps3timertv.nemo.service
 
 import android.app.Notification
 import android.app.NotificationChannel
@@ -33,10 +33,10 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.app.NotificationCompat
-import com.ps3timer.nemo.R
-import com.ps3timer.nemo.model.RentalPricingCalculator
-import com.ps3timer.nemo.ui.MainActivity
-import com.ps3timer.nemo.util.TvShutdownManager
+import com.ps3timertv.nemo.R
+import com.ps3timertv.nemo.model.RentalPricingCalculator
+import com.ps3timertv.nemo.ui.MainActivity
+import com.ps3timertv.nemo.util.TvShutdownManager
 import java.util.Locale
 
 class TimerOverlayService : Service() {
@@ -668,13 +668,13 @@ class TimerOverlayService : Service() {
 
     companion object {
         @Volatile var lastKnownBillingRupiah: Long = 0L
-        const val ACTION_START_TIMER = "com.ps3timer.nemo.ACTION_START_TIMER"
-        const val ACTION_STOP_TIMER = "com.ps3timer.nemo.ACTION_STOP_TIMER"
-        const val ACTION_FINISH_PAYG_BILLING = "com.ps3timer.nemo.ACTION_FINISH_PAYG_BILLING"
-        const val ACTION_FINISH_SESSION_BILLING = "com.ps3timer.nemo.ACTION_FINISH_SESSION_BILLING"
-        const val ACTION_EXIT_TO_HOMESCREEN = "com.ps3timer.nemo.ACTION_EXIT_TO_HOMESCREEN"
-        const val ACTION_FINISH_APP = "com.ps3timer.nemo.ACTION_FINISH_APP"
-        const val ACTION_TIMER_TICK = "com.ps3timer.nemo.ACTION_TIMER_TICK"
+        const val ACTION_START_TIMER = "com.ps3timertv.nemo.ACTION_START_TIMER"
+        const val ACTION_STOP_TIMER = "com.ps3timertv.nemo.ACTION_STOP_TIMER"
+        const val ACTION_FINISH_PAYG_BILLING = "com.ps3timertv.nemo.ACTION_FINISH_PAYG_BILLING"
+        const val ACTION_FINISH_SESSION_BILLING = "com.ps3timertv.nemo.ACTION_FINISH_SESSION_BILLING"
+        const val ACTION_EXIT_TO_HOMESCREEN = "com.ps3timertv.nemo.ACTION_EXIT_TO_HOMESCREEN"
+        const val ACTION_FINISH_APP = "com.ps3timertv.nemo.ACTION_FINISH_APP"
+        const val ACTION_TIMER_TICK = "com.ps3timertv.nemo.ACTION_TIMER_TICK"
 
         const val EXTRA_PACKAGE_TITLE = "extra_package_title"
         const val EXTRA_DURATION_SECONDS = "extra_duration_seconds"

@@ -1,6 +1,6 @@
-package com.ps3timer.nemo
+package com.ps3timertv.nemo
 
-import com.ps3timer.nemo.model.RentalPricingCalculator
+import com.ps3timertv.nemo.model.RentalPricingCalculator
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull

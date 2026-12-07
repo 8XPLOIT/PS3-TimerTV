@@ -20,7 +20,7 @@
     <string name="pkg_5_hour_sub">300 Menit • Tarif Standar</string>
 
     <string name="pkg_custom_hours">Custom Waktu</string>
-    <string name="pkg_custom_hours_sub">Atur Sendiri Bebas (Minimal 1 Jam)</string>
+    <string name="pkg_custom_hours_sub">Input Jam (1 Jam Rp6.000,- s/d 12 Jam Rp72.000,- / Bebas)</string>
 
     <string name="pkg_up_to_you">Up To You</string>
     <string name="pkg_up_to_you_sub">Main Bebas Tanpa Batas • Rp100,- Setiap 1 Menit</string>
