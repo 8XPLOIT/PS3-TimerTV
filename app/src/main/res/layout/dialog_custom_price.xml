@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="760dp"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:background="@drawable/bg_modal_panel"
     android:orientation="vertical"
@@ -18,7 +18,7 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:text="Tarif proporsional: Rp 6.000/jam (Rp 100/menit). Minimal input Rp 12.000 ke atas."
+        android:text="Rumus: 1 menit = Rp100,- (Rp6.000,- per jam). Minimal input Rp 6.000 ke atas."
         android:textColor="@color/text_secondary"
         android:textSize="15sp" />
 
@@ -37,13 +37,13 @@
             android:layout_weight="1"
             android:background="@drawable/bg_input_field"
             android:fontFeatureSettings="tnum"
-            android:hint="Contoh: 17000"
+            android:hint="Contoh: 6100"
             android:imeOptions="actionDone"
             android:inputType="number"
             android:maxLength="9"
             android:paddingStart="18dp"
             android:paddingEnd="18dp"
-            android:text="12000"
+            android:text="6000"
             android:textColor="@color/text_primary"
             android:textColorHint="@color/text_secondary"
             android:textSize="26sp"
@@ -122,7 +122,7 @@
             android:background="@drawable/bg_tv_action_secondary"
             android:focusable="true"
             android:stateListAnimator="@null"
-            android:text="Min 12.000"
+            android:text="Min 6.000"
             android:textAllCaps="false"
             android:textColor="@color/text_primary"
             android:textSize="14sp"
@@ -141,7 +141,7 @@
             android:id="@+id/tvCalculatedDuration"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Waktu Didapat: 2 Jam (120 Menit)"
+            android:text="Waktu Didapat: 1 Jam (60 Menit)"
             android:textColor="@color/text_primary"
             android:textSize="21sp"
             android:textStyle="bold" />
@@ -151,7 +151,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Valid: Nominal Rp 12.000,- siap digunakan."
+            android:text="Valid: Nominal Rp 6.000,- siap digunakan."
             android:textColor="@color/text_secondary"
             android:textSize="14sp" />
     </LinearLayout>

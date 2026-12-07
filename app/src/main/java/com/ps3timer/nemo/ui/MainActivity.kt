@@ -49,27 +49,32 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnPkg4Hour: LinearLayout
     private lateinit var btnPkgCustomPrice: LinearLayout
     private lateinit var btnPkgCustomTime: LinearLayout
+    private lateinit var btnPkgUpToYou: LinearLayout
 
     private var isAwaitingTimeoutExtendChoice: Boolean = false
     private var accumulatedRupiah: Long = 0L
+    private var isPayAsYouGoActive: Boolean = false
 
     private val tickReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             if (intent?.action == TimerOverlayService.ACTION_FINISH_APP) {
                 isAwaitingTimeoutExtendChoice = false
                 accumulatedRupiah = 0L
+                isPayAsYouGoActive = false
                 finishAffinity()
                 return
             }
             if (intent?.action != TimerOverlayService.ACTION_TIMER_TICK) return
             val running = intent.getBooleanExtra(TimerOverlayService.EXTRA_IS_RUNNING, false)
-            val remaining = intent.getLongExtra(TimerOverlayService.EXTRA_REMAINING_SECONDS, 0L)
+            val remainingOrElapsed = intent.getLongExtra(TimerOverlayService.EXTRA_REMAINING_SECONDS, 0L)
             val title = intent.getStringExtra(TimerOverlayService.EXTRA_PACKAGE_TITLE) ?: ""
             val totalRp = intent.getLongExtra(TimerOverlayService.EXTRA_NOMINAL_RUPIAH, accumulatedRupiah)
+            val payg = intent.getBooleanExtra(TimerOverlayService.EXTRA_IS_PAY_AS_YOU_GO, false)
+            isPayAsYouGoActive = payg
             if (totalRp > 0L) {
                 accumulatedRupiah = totalRp
             }
-            updateActiveSessionBanner(running, remaining, title)
+            updateActiveSessionBanner(running, remainingOrElapsed, title, payg, totalRp)
         }
     }
 
@@ -90,9 +95,7 @@ class MainActivity : AppCompatActivity() {
     private fun setupBackNavigation() {
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
-                if (isAwaitingTimeoutExtendChoice && !TimerOverlayService.isTimerRunning) {
-                    exitToHomescreenAndFinish()
-                } else if (!TimerOverlayService.isTimerRunning) {
+                if (!TimerOverlayService.isTimerRunning) {
                     exitToHomescreenAndFinish()
                 } else {
                     moveTaskToBack(true)
@@ -104,6 +107,7 @@ class MainActivity : AppCompatActivity() {
     private fun exitToHomescreenAndFinish() {
         isAwaitingTimeoutExtendChoice = false
         accumulatedRupiah = 0L
+        isPayAsYouGoActive = false
         val stopIntent = Intent(this, TimerOverlayService::class.java).apply {
             action = TimerOverlayService.ACTION_STOP_TIMER
         }
@@ -121,6 +125,12 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun handleIncomingIntentExtras(intent: Intent?) {
+        if (intent?.getBooleanExtra(EXTRA_RESET_CYCLE, false) == true) {
+            isAwaitingTimeoutExtendChoice = false
+            accumulatedRupiah = 0L
+            isPayAsYouGoActive = false
+            return
+        }
         if (intent?.getBooleanExtra(EXTRA_FROM_TIMEOUT_EXTEND, false) == true) {
             isAwaitingTimeoutExtendChoice = true
             val carryNominal = intent.getLongExtra(EXTRA_ACCUMULATED_RUPIAH, accumulatedRupiah)
@@ -148,10 +158,13 @@ class MainActivity : AppCompatActivity() {
         if (TimerOverlayService.lastTotalRupiah > 0L) {
             accumulatedRupiah = TimerOverlayService.lastTotalRupiah
         }
+        isPayAsYouGoActive = TimerOverlayService.lastIsPayAsYouGo
         updateActiveSessionBanner(
             TimerOverlayService.isTimerRunning,
             TimerOverlayService.lastRemainingSeconds,
-            TimerOverlayService.lastPackageTitle
+            TimerOverlayService.lastPackageTitle,
+            TimerOverlayService.lastIsPayAsYouGo,
+            TimerOverlayService.lastTotalRupiah
         )
         val filter = IntentFilter().apply {
             addAction(TimerOverlayService.ACTION_TIMER_TICK)
@@ -186,6 +199,7 @@ class MainActivity : AppCompatActivity() {
         btnPkg4Hour = findViewById(R.id.btnPkg4Hour)
         btnPkgCustomPrice = findViewById(R.id.btnPkgCustomPrice)
         btnPkgCustomTime = findViewById(R.id.btnPkgCustomTime)
+        btnPkgUpToYou = findViewById(R.id.btnPkgUpToYou)
     }
 
     private fun setupPackageClickListeners() {
@@ -195,6 +209,7 @@ class MainActivity : AppCompatActivity() {
         btnPkg4Hour.setOnClickListener { startRentalSession(RentalPricingCalculator.PRESET_4_HOUR) }
         btnPkgCustomPrice.setOnClickListener { showCustomNominalDialog() }
         btnPkgCustomTime.setOnClickListener { showCustomTimeDialog() }
+        btnPkgUpToYou.setOnClickListener { startPayAsYouGoSession() }
 
         btnOverlayPermission.setOnClickListener { openOverlayPermissionSettings() }
         btnAutoStandbySetup.setOnClickListener { activateTvAutoShutdown() }
@@ -204,19 +219,58 @@ class MainActivity : AppCompatActivity() {
         }
 
         btnStopSession.setOnClickListener {
-            accumulatedRupiah = 0L
-            isAwaitingTimeoutExtendChoice = false
-            val stopIntent = Intent(this, TimerOverlayService::class.java).apply {
-                action = TimerOverlayService.ACTION_STOP_TIMER
+            if (isPayAsYouGoActive || TimerOverlayService.lastIsPayAsYouGo) {
+                isAwaitingTimeoutExtendChoice = false
+                isPayAsYouGoActive = false
+                val finishIntent = Intent(this, TimerOverlayService::class.java).apply {
+                    action = TimerOverlayService.ACTION_FINISH_PAYG_BILLING
+                }
+                startService(finishIntent)
+                updateActiveSessionBanner(false, 0L, "", false, 0L)
+            } else {
+                accumulatedRupiah = 0L
+                isAwaitingTimeoutExtendChoice = false
+                val stopIntent = Intent(this, TimerOverlayService::class.java).apply {
+                    action = TimerOverlayService.ACTION_STOP_TIMER
+                }
+                startService(stopIntent)
+                updateActiveSessionBanner(false, 0L, "", false, 0L)
+                Toast.makeText(this, "Timer PS3 dihentikan.", Toast.LENGTH_SHORT).show()
             }
-            startService(stopIntent)
-            updateActiveSessionBanner(false, 0L, "")
-            Toast.makeText(this, "Timer PS3 dihentikan.", Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun setupFocusScaleFeedback() {
         // Efek zoom dinonaktifkan; indikator fokus cukup memakai perubahan warna latar drawable
+    }
+
+    private fun startPayAsYouGoSession() {
+        if (!Settings.canDrawOverlays(this)) {
+            showOverlayPermissionGuideDialog()
+            return
+        }
+
+        val isExtension = isAwaitingTimeoutExtendChoice
+        isAwaitingTimeoutExtendChoice = false
+        isPayAsYouGoActive = true
+
+        val serviceIntent = Intent(this, TimerOverlayService::class.java).apply {
+            action = TimerOverlayService.ACTION_START_TIMER
+            putExtra(TimerOverlayService.EXTRA_PACKAGE_TITLE, RentalPricingCalculator.UP_TO_YOU_PACKAGE.title)
+            putExtra(TimerOverlayService.EXTRA_DURATION_SECONDS, 0L)
+            putExtra(TimerOverlayService.EXTRA_NOMINAL_RUPIAH, 0L)
+            putExtra(TimerOverlayService.EXTRA_IS_EXTENSION_SESSION, isExtension)
+            putExtra(TimerOverlayService.EXTRA_IS_PAY_AS_YOU_GO, true)
+        }
+        ContextCompat.startForegroundService(this, serviceIntent)
+
+        Toast.makeText(
+            this,
+            "Mode Up To You aktif (Rp100,- / menit). Silahkan pindah ke Input HDMI PS3.",
+            Toast.LENGTH_LONG
+        ).show()
+
+        moveTaskToBack(true)
     }
 
     private fun startRentalSession(rentalPackage: RentalPackage) {
@@ -232,6 +286,7 @@ class MainActivity : AppCompatActivity() {
             rentalPackage.nominalRupiah
         }
         isAwaitingTimeoutExtendChoice = false
+        isPayAsYouGoActive = false
 
         val serviceIntent = Intent(this, TimerOverlayService::class.java).apply {
             action = TimerOverlayService.ACTION_START_TIMER
@@ -239,6 +294,7 @@ class MainActivity : AppCompatActivity() {
             putExtra(TimerOverlayService.EXTRA_DURATION_SECONDS, rentalPackage.durationSeconds)
             putExtra(TimerOverlayService.EXTRA_NOMINAL_RUPIAH, rentalPackage.nominalRupiah)
             putExtra(TimerOverlayService.EXTRA_IS_EXTENSION_SESSION, isExtension)
+            putExtra(TimerOverlayService.EXTRA_IS_PAY_AS_YOU_GO, false)
         }
         ContextCompat.startForegroundService(this, serviceIntent)
 
@@ -290,7 +346,7 @@ class MainActivity : AppCompatActivity() {
                 btnConfirm.alpha = 1.0f
             } else {
                 tvDuration.text = "Waktu Didapat: Tidak Tersedia"
-                tvValidation.text = "Minimal nominal harga adalah Rp 12.000 (2 Jam). Tidak boleh di bawah Rp 12.000."
+                tvValidation.text = "Minimal nominal harga adalah Rp 6.000 (1 menit = Rp100,-)."
                 tvValidation.setTextColor(getColor(R.color.accent_amber))
                 btnConfirm.isEnabled = false
                 btnConfirm.alpha = 0.45f
@@ -311,14 +367,15 @@ class MainActivity : AppCompatActivity() {
             } else {
                 Toast.makeText(
                     this,
-                    "Minimal nominal Rp 12.000.",
+                    "Minimal nominal Rp 6.000.",
                     Toast.LENGTH_SHORT
                 ).show()
             }
         }
 
         fun adjustNominalBy(delta: Long) {
-            val current = etNominal.text.toString().filter { it.isDigit() }.toLongOrNull() ?: 12_000L
+            val current = etNominal.text.toString().filter { it.isDigit() }.toLongOrNull()
+                ?: RentalPricingCalculator.MIN_CUSTOM_NOMINAL
             val next = (current + delta).coerceAtLeast(RentalPricingCalculator.MIN_CUSTOM_NOMINAL)
             etNominal.setText(next.toString())
             etNominal.setSelection(etNominal.text.length)
@@ -346,7 +403,7 @@ class MainActivity : AppCompatActivity() {
         btnPlus1000.setOnClickListener { adjustNominalBy(1_000L) }
         btnPlus5000.setOnClickListener { adjustNominalBy(5_000L) }
         btnReset12000.setOnClickListener {
-            etNominal.setText("12000")
+            etNominal.setText(RentalPricingCalculator.MIN_CUSTOM_NOMINAL.toString())
             etNominal.setSelection(etNominal.text.length)
         }
 
@@ -478,13 +535,25 @@ class MainActivity : AppCompatActivity() {
 
     private fun updateActiveSessionBanner(
         isRunning: Boolean,
-        remainingSeconds: Long,
-        packageTitle: String
+        remainingOrElapsedSeconds: Long,
+        packageTitle: String,
+        isPayAsYouGo: Boolean = false,
+        totalRupiah: Long = 0L
     ) {
-        if (isRunning && remainingSeconds > 0L) {
+        if (isRunning) {
             layoutActiveSession.visibility = View.VISIBLE
-            val clock = RentalPricingCalculator.formatClockHMS(remainingSeconds)
-            tvActiveRemaining.text = "Sisa Waktu: $clock ($packageTitle)"
+            if (isPayAsYouGo) {
+                val elapsedClock = RentalPricingCalculator.formatClockHMS(remainingOrElapsedSeconds)
+                val costStr = RentalPricingCalculator.formatTotalCostRupiah(totalRupiah)
+                tvActiveRemaining.text = "Up To You: $costStr • Durasi $elapsedClock"
+                btnStopSession.text = "Berhenti Bermain"
+            } else if (remainingOrElapsedSeconds > 0L) {
+                val clock = RentalPricingCalculator.formatClockHMS(remainingOrElapsedSeconds)
+                tvActiveRemaining.text = "Sisa Waktu: $clock ($packageTitle)"
+                btnStopSession.text = "Hentikan Timer"
+            } else {
+                layoutActiveSession.visibility = View.GONE
+            }
         } else {
             layoutActiveSession.visibility = View.GONE
         }
@@ -627,6 +696,7 @@ class MainActivity : AppCompatActivity() {
 
     companion object {
         const val EXTRA_FROM_TIMEOUT_EXTEND = "extra_from_timeout_extend"
+        const val EXTRA_RESET_CYCLE = "extra_reset_cycle"
         const val EXTRA_ACCUMULATED_RUPIAH = "extra_accumulated_rupiah"
         private const val REQ_CODE_DEVICE_ADMIN = 202
     }

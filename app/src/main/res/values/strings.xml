@@ -17,10 +17,13 @@
     <string name="pkg_4_hour_sub">240 Menit • Tarif Standar</string>
 
     <string name="pkg_custom_price">Input Harga</string>
-    <string name="pkg_custom_price_sub">Masukkan Nominal Harga • Minimal Rp 12.000</string>
+    <string name="pkg_custom_price_sub">Nominal Bebas • Minimal Rp 6.000 (Rp100/Menit)</string>
 
     <string name="pkg_custom_time">Tambah Waktu</string>
     <string name="pkg_custom_time_sub">Minimal 10 Menit • Rp1000,- per 10 Menit</string>
+
+    <string name="pkg_up_to_you">Up To You</string>
+    <string name="pkg_up_to_you_sub">Main Bebas Tanpa Batas • Rp100,- Setiap 1 Menit</string>
 
     <string name="hud_header">SISA WAKTU</string>
     <string name="hud_warning_header">HAMPIR HABIS</string>

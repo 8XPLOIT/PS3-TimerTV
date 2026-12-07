@@ -6,17 +6,18 @@ import java.util.Locale
 data class RentalPackage(
     val title: String,
     val nominalRupiah: Long,
-    val durationSeconds: Long
+    val durationSeconds: Long,
+    val isPayAsYouGo: Boolean = false
 )
 
 object RentalPricingCalculator {
 
-    const val MIN_CUSTOM_NOMINAL = 12_000L
+    const val MIN_CUSTOM_NOMINAL = 6_000L
+    const val COST_PER_MINUTE_RUPIAH = 100L
     const val MIN_CUSTOM_TIME_MINUTES = 10L
     const val TIME_STEP_MINUTES = 10L
     const val TIME_STEP_COST_RUPIAH = 1_000L
 
-    private const val BASE_HOURLY_RATE = 6_000L
     private const val SECONDS_PER_HOUR = 3_600L
 
     val PRESET_1_HOUR = RentalPackage(
@@ -43,13 +44,28 @@ object RentalPricingCalculator {
         durationSeconds = 4 * SECONDS_PER_HOUR
     )
 
+    val UP_TO_YOU_PACKAGE = RentalPackage(
+        title = "Up To You",
+        nominalRupiah = 0L,
+        durationSeconds = 0L,
+        isPayAsYouGo = true
+    )
+
     fun isValidCustomNominal(nominalRupiah: Long): Boolean {
         return nominalRupiah >= MIN_CUSTOM_NOMINAL
     }
 
+    // Rumus: 1 menit = Rp100,- -> jumlah menit = nominalRupiah / 100, durasi detik = menit * 60
     fun calculateCustomDurationSeconds(nominalRupiah: Long): Long {
         if (!isValidCustomNominal(nominalRupiah)) return 0L
-        return (nominalRupiah * SECONDS_PER_HOUR) / BASE_HOURLY_RATE
+        val minutes = nominalRupiah / COST_PER_MINUTE_RUPIAH
+        return minutes * 60L
+    }
+
+    fun calculatePayAsYouGoCost(elapsedSeconds: Long): Long {
+        val safeSec = elapsedSeconds.coerceAtLeast(0L)
+        val minutesElapsed = safeSec / 60L
+        return minutesElapsed * COST_PER_MINUTE_RUPIAH
     }
 
     fun buildCustomPackage(nominalRupiah: Long): RentalPackage? {
@@ -112,7 +128,6 @@ object RentalPricingCalculator {
         return "Rp ${formatter.format(amount)},-"
     }
 
-    // Format sesuai contoh: "Rp6.000,-"
     fun formatTotalCostRupiah(amount: Long): String {
         val formatter = NumberFormat.getInstance(Locale("in", "ID"))
         return "Rp${formatter.format(amount)},-"
