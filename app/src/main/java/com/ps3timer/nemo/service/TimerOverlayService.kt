@@ -213,7 +213,7 @@ class TimerOverlayService : Service() {
         currentPaygCostRupiah = baseCarry
         currentNominalRupiah = baseCarry
 
-        showTopRightPaygHud(baseCarry, 0L)
+        showTopRightPaygHud(baseCarry)
         broadcastState(true, 0L, packageTitle, baseCarry, true)
 
         val runnable = object : Runnable {
@@ -225,7 +225,7 @@ class TimerOverlayService : Service() {
                 val totalCost = baseCarry + stepCost
                 currentPaygCostRupiah = totalCost
                 currentNominalRupiah = totalCost
-                updateTopRightPaygHud(totalCost, elapsedSec)
+                updateTopRightPaygHud(totalCost)
                 broadcastState(true, elapsedSec, packageTitle, totalCost, true)
                 paygHandler.postDelayed(this, 500L)
             }
@@ -292,12 +292,12 @@ class TimerOverlayService : Service() {
         return hudView
     }
 
-    private fun showTopRightPaygHud(costRupiah: Long, elapsedSeconds: Long) {
-        val view = ensureHudAttached() ?: return
-        updateTopRightPaygHud(costRupiah, elapsedSeconds)
+    private fun showTopRightPaygHud(costRupiah: Long) {
+        if (ensureHudAttached() == null) return
+        updateTopRightPaygHud(costRupiah)
     }
 
-    private fun updateTopRightPaygHud(costRupiah: Long, elapsedSeconds: Long) {
+    private fun updateTopRightPaygHud(costRupiah: Long) {
         val view = hudView ?: return
         val root = view.findViewById<LinearLayout>(R.id.hudRootContainer)
         val statusLabel = view.findViewById<TextView>(R.id.tvHudStatusLabel)
