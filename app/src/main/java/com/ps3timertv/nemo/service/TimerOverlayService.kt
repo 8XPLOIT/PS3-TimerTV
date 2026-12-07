@@ -71,6 +71,11 @@ class TimerOverlayService : Service() {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent != null) {
+            val initialMsg = intent.getStringExtra(EXTRA_PACKAGE_TITLE)?.let { "Sesi aktif: $it" }
+                ?: "PS3 Timer aktif di latar belakang"
+            startForegroundCompat(initialMsg)
+        }
         when (intent?.action) {
             ACTION_START_TIMER -> {
                 val title = intent.getStringExtra(EXTRA_PACKAGE_TITLE) ?: "Paket PS3"
@@ -320,9 +325,21 @@ class TimerOverlayService : Service() {
 
     private fun ensureHudAttached(): View? {
         if (!Settings.canDrawOverlays(this)) return null
-        if (hudView == null) {
+        if (hudView != null) {
+            try {
+                hudView?.visibility = View.VISIBLE
+                hudView?.alpha = 1f
+                return hudView
+            } catch (_: Exception) {
+                hudView = null
+            }
+        }
+        return try {
             val inflater = LayoutInflater.from(this)
-            val view = inflater.inflate(R.layout.layout_floating_timer, null)
+            val view = inflater.inflate(R.layout.layout_floating_timer, null).apply {
+                visibility = View.VISIBLE
+                alpha = 1f
+            }
 
             val params = WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
@@ -340,8 +357,11 @@ class TimerOverlayService : Service() {
 
             windowManager.addView(view, params)
             hudView = view
+            view
+        } catch (_: Exception) {
+            hudView = null
+            null
         }
-        return hudView
     }
 
     private fun showTopRightPaygHud(costRupiah: Long) {

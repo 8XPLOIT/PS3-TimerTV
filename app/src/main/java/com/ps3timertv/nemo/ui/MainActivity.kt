@@ -240,10 +240,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun switchToNewSessionImmediate() {
-        val stopIntent = Intent(this, TimerOverlayService::class.java).apply {
-            action = TimerOverlayService.ACTION_STOP_TIMER
-        }
-        startService(stopIntent)
         isAwaitingTimeoutExtendChoice = false
         isPayAsYouGoActive = false
         accumulatedRupiah = 0L
