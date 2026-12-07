@@ -192,7 +192,7 @@
                 android:maxLines="1"
                 android:text="@string/pkg_1_hour"
                 android:textColor="@color/text_primary"
-                android:textSize="19sp"
+                android:textSize="21sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -228,7 +228,7 @@
                 android:maxLines="1"
                 android:text="@string/pkg_2_hour"
                 android:textColor="@color/text_primary"
-                android:textSize="19sp"
+                android:textSize="21sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -262,7 +262,7 @@
                 android:maxLines="1"
                 android:text="@string/pkg_3_hour"
                 android:textColor="@color/text_primary"
-                android:textSize="19sp"
+                android:textSize="21sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -307,7 +307,7 @@
                 android:maxLines="1"
                 android:text="@string/pkg_4_hour"
                 android:textColor="@color/text_primary"
-                android:textSize="19sp"
+                android:textSize="21sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -344,7 +344,7 @@
                 android:maxLines="1"
                 android:text="@string/pkg_5_hour"
                 android:textColor="@color/text_primary"
-                android:textSize="19sp"
+                android:textSize="21sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -379,7 +379,7 @@
                 android:maxLines="1"
                 android:text="@string/pkg_custom_hours"
                 android:textColor="@color/text_primary"
-                android:textSize="19sp"
+                android:textSize="21sp"
                 android:textStyle="bold" />
 
             <TextView
@@ -423,7 +423,7 @@
                 android:maxLines="1"
                 android:text="@string/pkg_up_to_you"
                 android:textColor="@color/text_primary"
-                android:textSize="20sp"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
             <TextView

@@ -11,8 +11,8 @@ android {
         applicationId = "com.ps3timertv.nemo"
         minSdk = 26
         targetSdk = 34
-        versionCode = 4
-        versionName = "1.2.1"
+        versionCode = 144
+        versionName = "1.4.4 Final"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
