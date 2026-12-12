@@ -41,8 +41,12 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnAutoStandbySetup: Button
     private lateinit var layoutActiveSession: LinearLayout
     private lateinit var tvActiveRemaining: TextView
-    private lateinit var btnBackToGame: Button
-    private lateinit var btnStopSession: Button
+    private var sessionDialog: AlertDialog? = null
+    private var dlgTime: TextView? = null
+    private var dlgTimeLabel: TextView? = null
+    private var dlgCost: TextView? = null
+    private var dlgCostLabel: TextView? = null
+    private var dlgPackage: TextView? = null
 
     private lateinit var btnPkg1Hour: LinearLayout
     private lateinit var btnPkg2Hour: LinearLayout
@@ -176,9 +180,11 @@ class MainActivity : AppCompatActivity() {
         } else {
             registerReceiver(tickReceiver, filter)
         }
+        showSessionPopupIfNeeded()
     }
 
     override fun onPause() {
+        dismissSessionPopup()
         try {
             unregisterReceiver(tickReceiver)
         } catch (_: Exception) {
@@ -191,8 +197,6 @@ class MainActivity : AppCompatActivity() {
         btnAutoStandbySetup = findViewById(R.id.btnAutoStandbySetup)
         layoutActiveSession = findViewById(R.id.layoutActiveSession)
         tvActiveRemaining = findViewById(R.id.tvActiveRemaining)
-        btnBackToGame = findViewById(R.id.btnBackToGame)
-        btnStopSession = findViewById(R.id.btnStopSession)
 
         btnPkg1Hour = findViewById(R.id.btnPkg1Hour)
         btnPkg2Hour = findViewById(R.id.btnPkg2Hour)
@@ -214,25 +218,102 @@ class MainActivity : AppCompatActivity() {
 
         btnOverlayPermission.setOnClickListener { openOverlayPermissionSettings() }
         btnAutoStandbySetup.setOnClickListener { activateTvAutoShutdown() }
+    }
 
-        btnBackToGame.setOnClickListener {
+    private fun stopSessionFromPopup() {
+        isAwaitingTimeoutExtendChoice = false
+        isPayAsYouGoActive = false
+        val finishAction = if (TimerOverlayService.lastIsPayAsYouGo) {
+            TimerOverlayService.ACTION_FINISH_PAYG_BILLING
+        } else {
+            TimerOverlayService.ACTION_FINISH_SESSION_BILLING
+        }
+        val finishIntent = Intent(this, TimerOverlayService::class.java).apply {
+            action = finishAction
+        }
+        startService(finishIntent)
+        dismissSessionPopup()
+        updateActiveSessionBanner(false, 0L, "", false, 0L)
+    }
+
+    private fun showSessionPopupIfNeeded() {
+        if (!TimerOverlayService.isTimerRunning) return
+        if (sessionDialog?.isShowing == true) return
+        if (isFinishing || isDestroyed) return
+
+        val view = LayoutInflater.from(this).inflate(R.layout.dialog_active_session, null)
+        dlgTime = view.findViewById(R.id.tvPopupTime)
+        dlgTimeLabel = view.findViewById(R.id.tvPopupTimeLabel)
+        dlgCost = view.findViewById(R.id.tvPopupCost)
+        dlgCostLabel = view.findViewById(R.id.tvPopupCostLabel)
+        dlgPackage = view.findViewById(R.id.tvPopupPackage)
+        val btnBack = view.findViewById<Button>(R.id.btnPopupBackToGame)
+        val btnStop = view.findViewById<Button>(R.id.btnPopupStop)
+
+        btnBack.setOnClickListener {
+            dismissSessionPopup()
             moveTaskToBack(true)
         }
+        btnStop.setOnClickListener { stopSessionFromPopup() }
 
-        btnStopSession.setOnClickListener {
-            isAwaitingTimeoutExtendChoice = false
-            isPayAsYouGoActive = false
-            val finishAction = if (TimerOverlayService.lastIsPayAsYouGo) {
-                TimerOverlayService.ACTION_FINISH_PAYG_BILLING
+        val dialog = AlertDialog.Builder(this)
+            .setView(view)
+            .setCancelable(false)
+            .create()
+        dialog.setOnKeyListener { _, keyCode, event ->
+            if (keyCode == android.view.KeyEvent.KEYCODE_BACK && event.action == android.view.KeyEvent.ACTION_UP) {
+                dismissSessionPopup()
+                moveTaskToBack(true)
+                true
             } else {
-                TimerOverlayService.ACTION_FINISH_SESSION_BILLING
+                false
             }
-            val finishIntent = Intent(this, TimerOverlayService::class.java).apply {
-                action = finishAction
-            }
-            startService(finishIntent)
-            updateActiveSessionBanner(false, 0L, "", false, 0L)
         }
+        dialog.window?.setBackgroundDrawable(android.graphics.drawable.ColorDrawable(android.graphics.Color.TRANSPARENT))
+        dialog.window?.setDimAmount(0.75f)
+        sessionDialog = dialog
+        dialog.show()
+        btnBack.requestFocus()
+
+        refreshSessionPopup(
+            TimerOverlayService.lastRemainingSeconds,
+            TimerOverlayService.lastPackageTitle,
+            TimerOverlayService.lastIsPayAsYouGo,
+            TimerOverlayService.lastTotalRupiah
+        )
+    }
+
+    private fun refreshSessionPopup(
+        remainingOrElapsedSeconds: Long,
+        packageTitle: String,
+        isPayAsYouGo: Boolean,
+        totalRupiah: Long
+    ) {
+        if (sessionDialog?.isShowing != true) return
+        dlgTime?.text = RentalPricingCalculator.formatClockHMS(remainingOrElapsedSeconds)
+        dlgCost?.text = RentalPricingCalculator.formatTotalCostRupiah(totalRupiah)
+        if (isPayAsYouGo) {
+            dlgTimeLabel?.text = "DURASI BERMAIN"
+            dlgCostLabel?.text = "BIAYA SEKARANG"
+            dlgPackage?.text = "Up To You (Rp100,- / menit)"
+        } else {
+            dlgTimeLabel?.text = "SISA WAKTU"
+            dlgCostLabel?.text = "TOTAL BIAYA"
+            dlgPackage?.text = packageTitle
+        }
+    }
+
+    private fun dismissSessionPopup() {
+        try {
+            sessionDialog?.dismiss()
+        } catch (_: Exception) {
+        }
+        sessionDialog = null
+        dlgTime = null
+        dlgTimeLabel = null
+        dlgCost = null
+        dlgCostLabel = null
+        dlgPackage = null
     }
 
     private fun setupFocusScaleFeedback() {
@@ -521,17 +602,20 @@ class MainActivity : AppCompatActivity() {
         isPayAsYouGo: Boolean = false,
         totalRupiah: Long = 0L
     ) {
+        if (!isRunning || (!isPayAsYouGo && remainingOrElapsedSeconds <= 0L)) {
+            dismissSessionPopup()
+        } else {
+            refreshSessionPopup(remainingOrElapsedSeconds, packageTitle, isPayAsYouGo, totalRupiah)
+        }
         if (isRunning) {
             layoutActiveSession.visibility = View.VISIBLE
             if (isPayAsYouGo) {
                 val elapsedClock = RentalPricingCalculator.formatClockHMS(remainingOrElapsedSeconds)
                 val costStr = RentalPricingCalculator.formatTotalCostRupiah(totalRupiah)
                 tvActiveRemaining.text = "Up To You: $costStr • Durasi $elapsedClock"
-                btnStopSession.text = "Berhenti Bermain"
             } else if (remainingOrElapsedSeconds > 0L) {
                 val clock = RentalPricingCalculator.formatClockHMS(remainingOrElapsedSeconds)
                 tvActiveRemaining.text = "Sisa Waktu: $clock ($packageTitle)"
-                btnStopSession.text = "Hentikan Timer"
             } else {
                 layoutActiveSession.visibility = View.GONE
             }
